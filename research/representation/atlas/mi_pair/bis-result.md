@@ -22,16 +22,22 @@ Rule: [`preregs/bis-prereg.md`](preregs/bis-prereg.md), frozen before output (e2
 | BC2 (40–47 Hz concentration) | 8/10, fails | KT −0.2 | .34 [.20, .59] fails | [.11, .52] |
 | BC3 (0.5–4 against 11–20 Hz) | 10/10 | all positive | .23 [.15, .31] fails | [.05, .26] |
 
-- **BIS fails C1 on ketamine, as predicted.** BIS rises relative to eyes closed in both ketamine cells (Chibi −1.6, George −2.3 oriented) and in Su's ketamine–medetomidine cell (−2.3). The other agents lower it.
-- **The sleep prediction did not hold clearly.** Sleep session means move from −0.1 to +0.7 wake SDs toward drug (mean +0.2). The ratio's CI is wide (.02 to .61), because ketamine pulls the pooled drug mean toward 0. The 30-s monitor variant passes C2 (.07 [.00, .24]). In these monkeys, channel-mean openibis does not put sleep at the drug level. Raw sleep BIS equals eyes closed (75).
+- **BIS fails C1 on ketamine.** BIS rises relative to eyes closed in both ketamine cells (Chibi −1.6, George −2.3 oriented) and in Su's ketamine–medetomidine cell (−2.3). The other agents lower it. Raw ketamine BIS (82) is at eyes open (83), so "ketamine does not lower BIS" is the accurate statement. It rises only relative to eyes closed. This is consistent with the clinical reports.
+- **C2 is inconclusive for BIS.** The ratio uses the pooled drug mean, and with ketamine of opposite sign that mean nets to +1.1. So neither the primary's fail (.16 [.02, .61]) nor BIS30's pass (.07 [.00, .24]) is informative.
+- **Read sleep directly instead.**
+  - The sleep session mean is +0.18 [−0.01, 0.37] wake SDs (90% t CI, 7 sessions). Δz is +0.24 [+0.11, +0.37] by the same computation.
+  - Against the agents that lower BIS (MD, PF and KTMD sessions; post hoc), the sleep ratio is .10 for BIS, .04 for BIS30 and .08 for Δz.
+  - In raw values, sleep BIS equals each sleep session's own eyes-closed rest (mean difference −0.9 points), and eyes open is 6.8 points higher. openibis on ECoG does not move sleep beyond eyes-closed rest, and on sleep it does as well as Δz.
 - **Δz remains the only metric passing both criteria, here and in the bench.** BIS30 passes C2 but fails C1. BC3 (the slow-wave component) passes C1 but fails C2, like the bench's slow-wave share.
 - **Component 1 is a near miss on C1, by one cell.** In George, medetomidine sits at −0.08 against eyes closed. Its sleep ratio, .02, is the lowest of any metric, and its difference from Δz's ratio just excludes 0 ([−.10, −.00]). It is the full-band version of the bench's beta-ratio proxy (30–40 Hz, which also failed on medetomidine). Relative 30–47 Hz power rises under ketamine, ketamine–medetomidine and propofol, barely under medetomidine, and not in sleep.
 
 ## Reading
 
-- **What the deployed index misses here is ketamine, not sleep.** The index from the most widely deployed monitor, approximated by openibis on ECoG, is not fooled by sleep in this preparation. It misses the ketamine state, which the clinical literature already reports. So the claim that the leading methods confound sleep with anaesthesia is not supported for BIS here. The confound it shows is with ketamine.
+- **Ketamine, not sleep, is where BIS fails here.** openibis on ECoG separates Δz from the deployed index on ketamine (C1), not on sleep. On sleep, BIS stays at eyes-closed rest, as Δz stays near wake. So for BIS, this does not support the claim that the leading methods confound sleep with anaesthesia. What remains for Δz against BIS is one direction under all four agents.
+- **openibis on ECoG is likely outside its design regime.** Raw component 1 (30–47 Hz against 11–20 Hz) rises under propofol (−10.8 dB against −14.3 eyes closed), ketamine and ketamine–medetomidine, and stays at eyes closed under medetomidine. A higher component 1 raises the sedation score, so the falls under propofol and medetomidine come through component 2 (40–47 Hz concentration: −24.7 and −26.9 dB, against −18.8). Ketamine keeps component 2 at eyes closed (−19.5). On scalp EEG, 30–47 Hz is partly muscle, and the s-curves were fitted there. So the agreement with clinical ketamine reports is "consistent with", not a replication.
 - **Matched slow-wave share** (reported, not part of the criterion): in Chibi's ketamine overlap, BIS reads the matched drug windows as less anaesthetised than sleep (AUC .05). In George it reads them as more (.71). Δz gives .97 and .44.
+- **Window check:** component 1 tracks the bench's 30–40 Hz beta-ratio proxy at within-session-and-state Spearman .87 (median of 112 cells; pooled .86). Component 3 tracks slow-wave share at .62. So the rebuilt windows are the banked ones.
 - **Caveats:**
-  - ECoG differs from frontal scalp EEG: scalp 30–47 Hz power is partly muscle, and the montage differs. So a monitor on these animals could behave differently.
+  - ECoG, not frontal scalp EEG, and a 32-channel mean, not a monitor montage.
   - The sawtooth detector fires more under drugs.
   - There are two sleep animals.
