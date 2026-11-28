@@ -1,0 +1,47 @@
+gate passed: 1260 windows; draw 0 equals zns real and surrogate z
+
+window means by group (raw):
+               dz0  dz_ens  dz_raw    lvl   scat    exc  rho_eG
+group                                                          
+KT          -0.383 -10.450  -0.384  0.768  1.690  0.242   0.205
+KTMD        -0.149  -3.892  -0.149 -0.188  1.412  0.144   0.212
+MD          -0.139  -3.659  -0.142  0.087  1.238  0.112   0.135
+PF          -0.167  -3.895  -0.163 -0.267  1.527  0.166   0.273
+SLP         -0.068  -1.853  -0.068  0.099  1.148  0.086   0.134
+awake_ec    -0.042  -1.204  -0.043  0.120  1.113  0.080   0.117
+awake_eo    -0.039  -1.160  -0.039  0.084  1.108  0.077   0.119
+recovery_ec -0.094  -2.667  -0.096  0.138  1.179  0.094   0.124
+
+by group, eyes-open SD units vs own session EC:
+             dz0_sd  dz_ens_sd  dz_raw_sd  lvl_sd  scat_sd  exc_sd  rho_eG_sd
+group                                                                        
+KT            -5.18      -5.83      -6.40    4.64     8.38    8.76       1.02
+KTMD          -1.76      -1.88      -2.22   -1.90     4.72    3.77       1.94
+MD            -1.42      -1.47      -1.76   -0.43     1.83    1.66      -0.03
+PF            -1.73      -1.74      -2.25   -3.10     5.97    4.57       1.91
+SLP           -0.32      -0.30      -0.35   -0.26     0.34    0.09      -0.03
+awake_ec       0.00      -0.00      -0.00   -0.00    -0.00    0.00       0.00
+awake_eo       0.05       0.03       0.08   -0.26    -0.07   -0.13       0.03
+recovery_ec   -0.78      -0.93      -1.00    0.12     1.00    0.81       0.13
+
+primary contrasts (sessions -> animal means):
+dz0     drug animals {'Chibi': -3.782, 'George': -1.17, 'Kin2': -1.79, 'Su': -2.179} t(3) -4.00 neg 4/4 | sleep -0.32 [-0.52, -0.13] | sleep/drug +0.141 [+0.072, +0.239]
+dz_ens  drug animals {'Chibi': -4.428, 'George': -0.992, 'Kin2': -1.574, 'Su': -2.606} t(3) -3.18 neg 4/4 | sleep -0.30 [-0.53, -0.06] | sleep/drug +0.119 [+0.046, +0.228]
+dz_raw  drug animals {'Chibi': -4.685, 'George': -1.566, 'Kin2': -2.003, 'Su': -2.818} t(3) -4.01 neg 4/4 | sleep -0.35 [-0.63, -0.07] | sleep/drug +0.122 [+0.049, +0.223]
+lvl     drug animals {'Chibi': 0.99, 'George': -1.766, 'Kin2': -1.681, 'Su': -1.16} t(3) -1.40 neg 3/4 | sleep -0.26 [-0.69, +0.16] | sleep/drug +0.368 [-1.233, +1.755]
+scat    drug animals {'Chibi': 6.92, 'George': 3.925, 'Kin2': 4.168, 'Su': 4.49} t(3) +7.05 neg 0/4 | sleep +0.34 [+0.13, +0.55] | sleep/drug +0.067 [+0.036, +0.109]
+exc     drug animals {'Chibi': 6.941, 'George': 2.928, 'Kin2': 3.302, 'Su': 3.225} t(3) +4.31 neg 0/4 | sleep +0.09 [+0.01, +0.18] | sleep/drug +0.021 [+0.004, +0.038]
+rho_eG  drug animals {'Chibi': 1.148, 'George': 1.264, 'Kin2': 1.738, 'Su': 2.397} t(3) +5.77 neg 0/4 | sleep -0.03 [-0.25, +0.19] | sleep/drug -0.020 [-0.142, +0.101]
+
+by agent, session means (sd units):
+            dz0_sd       dz_ens_sd       dz_raw_sd       lvl_sd       scat_sd       exc_sd       rho_eG_sd      
+              mean count      mean count      mean count   mean count    mean count   mean count      mean count
+group                                                                                                           
+KT           -5.18     4     -5.83     4     -6.40     4   4.64     4    8.38     4   8.76     4      1.02     4
+KTMD         -1.76    11     -1.88    11     -2.22    11  -1.90    11    4.72    11   3.77    11      1.94    11
+MD           -1.42     4     -1.47     4     -1.76     4  -0.43     4    1.83     4   1.66     4     -0.03     4
+PF           -1.73     4     -1.74     4     -2.25     4  -3.10     4    5.97     4   4.57     4      1.91     4
+SLP          -0.32     7     -0.30     7     -0.35     7  -0.26     7    0.34     7   0.09     7     -0.03     7
+awake_ec      0.00    30     -0.00    30      0.00    30  -0.00    30   -0.00    30   0.00    30      0.00    30
+awake_eo      0.05    30      0.03    30      0.08    30  -0.26    30   -0.07    30  -0.13    30      0.03    30
+recovery_ec  -0.78    22     -0.93    22     -1.00    22   0.12    22    1.00    22   0.81    22      0.13    22
