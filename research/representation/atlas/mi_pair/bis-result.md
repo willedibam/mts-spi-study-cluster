@@ -1,0 +1,37 @@
+# Result: openibis (BIS approximation) against Δz (29 November 2026)
+
+Rule: [`preregs/bis-prereg.md`](preregs/bis-prereg.md), frozen before output (e2b47556). Code: [`openibis.py`](openibis.py), [`openibis_check.py`](openibis_check.py), [`bis.py`](bis.py), [`jobs/bis.pbs`](jobs/bis.pbs). Gadi job 185504470 (7.4 min, 54 GB, about 8 SU), snapshot `operations/sources/mi-bis-e2b47556`. Outputs: [`bis-score.json`, `bis-windows.csv.gz`, `bis-diagnostics.json`](../../../../results/representation/atlas-mi-pair-261117/bis/); raw `bis_*.npz` on gdata `.../atlas-mi-pair-261117/bis/`. Units and orientation as the bench: wake SDs from each session's eyes-closed mean, oriented so that drug is positive (`BIS` is oriented negative, so its fall reads positive).
+
+**Scope.** The port matches the paper's listing under Octave (5e-11, all branches). It is not validated against a monitor. The input is ECoG averaged over 32 channels, not frontal scalp EEG, so absolute values are not clinical BIS. Only within-session contrasts are read.
+
+## Diagnostics
+
+- **Not uninformative:** no session has zero eyes-open SD, and no window is clamped (mixer input never ≤ −40 or ≥ 110). BSR is 0 everywhere. Raw RMS is 210–410 per state, consistent with µV ECoG (unit inferred).
+- **The sawtooth detector fires more under drugs:** in 10–20% of epochs, against 3–5% in wake and 5.5% in sleep. It rescales 0–6 Hz power, so part of the drug effect on `BC3` and the mixer weighting may come from the detector.
+- **Raw channel-mean BIS by state:** eyes open 83, eyes closed 75, recovery 86, sleep 75, ketamine 82, ketamine–medetomidine 72, propofol 65, medetomidine 56.
+
+## Verdict on the frozen criterion
+
+| Metric | C1 cells | Pooled drug cells | C2: sleep/drug ratio [90% CI] | Ratio − DZ ratio [90% CI] |
+|---|---|---|---|---|
+| Δz (DZ) | 10/10 | all positive | .07 [.04, .11] passes | — |
+| BIS (primary) | 7/10, fails | KT −1.9, KTMD +1.3, MD +3.0, PF +1.5 | .16 [.02, .61] fails | [−.05, .52] |
+| BIS30 (monitor's 30-s average) | 7/10, fails | KT −1.8 | .07 [.00, .24] passes | [−.07, .16] |
+| MIX (unclamped) | 7/10, fails | KT −1.9 | .17 [.02, .65] fails | [−.05, .58] |
+| BC1 (30–47 against 11–20 Hz) | 9/10, fails (George MD −0.08) | KT +6.8, KTMD +5.3, MD +0.2, PF +3.7 | .02 [−.03, .07] passes | [−.10, −.00] |
+| BC2 (40–47 Hz concentration) | 8/10, fails | KT −0.2 | .34 [.20, .59] fails | [.11, .52] |
+| BC3 (0.5–4 against 11–20 Hz) | 10/10 | all positive | .23 [.15, .31] fails | [.05, .26] |
+
+- **BIS fails C1 on ketamine, as predicted.** BIS rises relative to eyes closed in both ketamine cells (Chibi −1.6, George −2.3 oriented) and in Su's ketamine–medetomidine cell (−2.3). The other agents lower it.
+- **The sleep prediction did not hold clearly.** Sleep session means move from −0.1 to +0.7 wake SDs toward drug (mean +0.2). The ratio's CI is wide (.02 to .61), because ketamine pulls the pooled drug mean toward 0. The 30-s monitor variant passes C2 (.07 [.00, .24]). In these monkeys, channel-mean openibis does not put sleep at the drug level. Raw sleep BIS equals eyes closed (75).
+- **Δz remains the only metric passing both criteria, here and in the bench.** BIS30 passes C2 but fails C1. BC3 (the slow-wave component) passes C1 but fails C2, like the bench's slow-wave share.
+- **Component 1 is a near miss on C1, by one cell.** In George, medetomidine sits at −0.08 against eyes closed. Its sleep ratio, .02, is the lowest of any metric, and its difference from Δz's ratio just excludes 0 ([−.10, −.00]). It is the full-band version of the bench's beta-ratio proxy (30–40 Hz, which also failed on medetomidine). Relative 30–47 Hz power rises under ketamine, ketamine–medetomidine and propofol, barely under medetomidine, and not in sleep.
+
+## Reading
+
+- **What the deployed index misses here is ketamine, not sleep.** The index from the most widely deployed monitor, approximated by openibis on ECoG, is not fooled by sleep in this preparation. It misses the ketamine state, which the clinical literature already reports. So the claim that the leading methods confound sleep with anaesthesia is not supported for BIS here. The confound it shows is with ketamine.
+- **Matched slow-wave share** (reported, not part of the criterion): in Chibi's ketamine overlap, BIS reads the matched drug windows as less anaesthetised than sleep (AUC .05). In George it reads them as more (.71). Δz gives .97 and .44.
+- **Caveats:**
+  - ECoG differs from frontal scalp EEG: scalp 30–47 Hz power is partly muscle, and the montage differs. So a monitor on these animals could behave differently.
+  - The sawtooth detector fires more under drugs.
+  - There are two sleep animals.
