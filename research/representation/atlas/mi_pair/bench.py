@@ -103,18 +103,24 @@ def score(d, root, outd):
     ecm = df[df.state == 'awake_ec'].groupby('unit').seg.apply(lambda s: np.median(np.concatenate(list(s))))
     df['BSR'] = [np.mean(s < .25 * ecm[u]) for s, u in zip(df.seg, df.unit)]
     df['group'] = np.where(df.state == 'drug', df.agent, np.where(df.state == 'sleep', 'SLP', df.state))
+    score_frame(df, METRICS, outd, 'bench')
+
+
+def score_frame(df, metrics, outd, prefix):
+    """Panel (c) units, orientation, C1/C2, ratio bootstrap against DZ, window and matched-SW AUCs. df: id, unit, state, animal, group, SW (raw), metrics."""
+    import pandas as pd
     U = {}
-    for c in METRICS:
+    for c in metrics:
         dd = df[c] - df.unit.map(df[df.state == 'awake_ec'].groupby('unit')[c].mean()); sd = dd[df.state == 'awake_eo'].std(ddof=1)
         U[c] = dd / sd if sd > 0 else dd * 0
     U = pd.DataFrame(U); S = pd.concat([df[['unit', 'animal', 'group']], U], axis=1).groupby(['unit', 'animal', 'group']).mean().reset_index()
     dr, sl = S[S.group.isin(DRUGS)], S[S.group == 'SLP']
-    sign = np.sign(dr[list(METRICS)].mean()); U, S = U * sign, S.assign(**{c: S[c] * sign[c] for c in METRICS})
+    sign = np.sign(dr[list(metrics)].mean()); U, S = U * sign, S.assign(**{c: S[c] * sign[c] for c in metrics})
     dr, sl = S[S.group.isin(DRUGS)], S[S.group == 'SLP']
     rng = np.random.default_rng(0); bi = [(rng.integers(0, len(sl), len(sl)), rng.integers(0, len(dr), len(dr))) for _ in range(10000)]
     W = pd.concat([df[['id', 'unit', 'state', 'animal', 'group']], U, df[['SW']].rename(columns={'SW': 'sw_raw'})], axis=1)
     res, boot = {}, {}
-    for c in METRICS:
+    for c in metrics:
         cells = dr.groupby(['animal', 'group'])[c].mean(); sv, dv = sl[c].values, dr[c].values
         bs = np.array([sv[i].mean() / dv[j].mean() for i, j in bi]); boot[c] = bs
         r = dict(cells_pos=int((cells > 0).sum()), cells=len(cells), min_cell=float(cells.min()), drug=float(dv.mean()),
@@ -129,20 +135,21 @@ def score(d, root, outd):
             r[an] = dict(drug_vs_sleep=auc(wd[c], ws[c]), sleep_vs_ec=auc(ws[c], we[c]), matched=auc(md, ms) if len(md) and len(ms) else None,
                          matched_ci90=[float(x) for x in np.nanpercentile(ab, [5, 95])], matched_n=[len(md), len(ms)], sw_overlap=[float(lo), float(hi)])
         res[c] = r
-    for c in METRICS:
+    for c in metrics:
         dfx = boot[c] - boot['DZ']; res[c]['ratio_minus_dz_ci90'] = [float(x) for x in np.percentile(dfx, [5, 95])]
     Path(outd).mkdir(parents=True, exist_ok=True)
-    json.dump(dict(sign={c: int(sign[c]) for c in METRICS}, res=res), open(Path(outd) / 'bench-score.json', 'w'), indent=1)
-    W.to_csv(Path(outd) / 'bench-windows.csv.gz', index=False)
+    json.dump(dict(sign={c: int(sign[c]) for c in metrics}, res=res), open(Path(outd) / f'{prefix}-score.json', 'w'), indent=1)
+    W.to_csv(Path(outd) / f'{prefix}-windows.csv.gz', index=False)
     print(f"{'metric':6s} sgn C1 cells  min   C2 ratio [90% CI]          r-DZ CI          | Chibi d/s s/ec match(n)        | George d/s s/ec match [CI] (n)")
-    for c in METRICS:
+    for c in metrics:
         r = res[c]; ch, ge = r['Chibi'], r['George']
         fm = lambda a: f"{a['drug_vs_sleep']:.2f} {a['sleep_vs_ec']:.2f} " + (f"{a['matched']:.2f}[{a['matched_ci90'][0]:.2f},{a['matched_ci90'][1]:.2f}]({a['matched_n'][0]},{a['matched_n'][1]})" if a['matched'] is not None else 'none')
         print(f"{c:6s} {int(sign[c]):+d} {'Y' if r['C1'] else 'n'} {r['cells_pos']:2d}/{r['cells']} {r['min_cell']:+.2f} {'Y' if r['C2'] else 'n'} "
               f"{r['ratio']:+.2f} [{r['ratio_ci90'][0]:+.2f},{r['ratio_ci90'][1]:+.2f}] [{r['ratio_minus_dz_ci90'][0]:+.2f},{r['ratio_minus_dz_ci90'][1]:+.2f}] | {fm(ch)} | {fm(ge)}")
     print('\nby agent (session means, oriented wake SDs):')
-    print(pd.DataFrame({c: res[c]['by_agent'] for c in METRICS}).T.round(2).assign(SLP=[round(res[c]['sleep'], 2) for c in METRICS]).to_string())
+    print(pd.DataFrame({c: res[c]['by_agent'] for c in metrics}).T.round(2).assign(SLP=[round(res[c]['sleep'], 2) for c in metrics]).to_string())
 
+    return res
 
 if __name__ == '__main__':
     if sys.argv[1] == 'score':
