@@ -23,7 +23,7 @@ By the frozen rule the source-basis null does not absorb route 3 in this data, a
 - **Wake windows sit below every null too.** In R3, eyes-closed and eyes-open windows have z below the draws by .005–.015 atanh units in every arm, against .05–.06 in drug windows.
 - **Capacity (D_S in R3, about −1.0 eyes-open SD) is not read as route-3 capacity.** Its comparator, stage-2 real D_S, will not exist; the R3 sources inherit marginals that a shared gain would also fatten; and if the cause below is temporal, part of it is a finite-window effect.
 
-## Candidate causes (not yet separated)
+## Candidate causes (separated by the diagnostic below)
 
 1. Unmixing error in the refit ICA.
 2. The prereg's "Idea" assumes that for independent sources same-sample MI depends only on the marginals. That holds for the population, not for a 10-s window: independent bursty sources burst in different seconds, so the window's channel covariance varies from second to second, which is the 1-s mixture structure `findings.md` (nonstat) already describes. A source-basis IAAFT keeps each source's marginal but not the timing of its large values, so it does not reproduce that within-window mixture.
