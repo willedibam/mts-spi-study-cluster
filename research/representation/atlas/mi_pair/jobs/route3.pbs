@@ -1,0 +1,18 @@
+#!/bin/bash
+#PBS -P ql44
+#PBS -q normal
+#PBS -l ncpus=48,mem=96GB,walltime=10:00:00,jobfs=4GB
+#PBS -l storage=scratch/ql44+gdata/ql44
+#PBS -N mi_route3
+#PBS -j oe
+# Route-3 test (../route3.py; ../preregs/route3-prereg.md). One job per shard; sessions are balanced over shards and
+# written one file each, so a resubmitted shard skips finished sessions.
+# qsub -v SRC=<source snapshot>,STAGE=1,SHARD=<0..3>,NSH=4 route3.pbs   (stage 1: B = 20; stage 2 only after the G1 gate, B = 30)
+# Scoring is local, after rsync of $O.
+export OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
+R=/home/562/we2614/mts-spi-study-cluster; S=${SRC:-$R}; cd $S/research/representation/atlas/mi_pair || exit 2
+B=/scratch/ql44/we2614/mts-spi-study/atlas/banks; O=/g/data/ql44/we2614/mts-spi-study/representation/atlas-mi-pair-261117/route3/stage$STAGE; mkdir -p $O
+PY="env PYTHONPATH=$S/src $R/.venv/bin/python"; echo "source $S" > $O/source-$SHARD.txt
+case $STAGE in 1) N=20 ;; 2) N=30 ;; *) exit 4 ;; esac
+$PY route3.py run $STAGE $B/neurotycho-long-stage-a $B/neurotycho-long-stage-b $O $SHARD $NSH 48 $N || exit 3
+echo ALLDONE
