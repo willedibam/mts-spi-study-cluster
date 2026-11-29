@@ -28,7 +28,19 @@ By the frozen rule the source-basis null does not absorb route 3 in this data, a
 1. Unmixing error in the refit ICA.
 2. The prereg's "Idea" assumes that for independent sources same-sample MI depends only on the marginals. That holds for the population, not for a 10-s window: independent bursty sources burst in different seconds, so the window's channel covariance varies from second to second, which is the 1-s mixture structure `findings.md` (nonstat) already describes. A source-basis IAAFT keeps each source's marginal but not the timing of its large values, so it does not reproduce that within-window mixture.
 
-A post hoc synthetic 2×2 (oracle against refit unmixing; bursty against scrambled sources) is below once run.
+## Post hoc synthetic diagnostic (not preregistered; [`route3_diag.py`](route3_diag.py), local, 11 min)
+
+Pure route-3 worlds, 32 independent sources mixed by a fixed A (distance kernel plus noise; condition number 4e4), T = 1,000, 30 windows per session for the ICA fit, 6 windows evaluated, B = 6. Bursty sources: Gaussian AR(1) times an independent slow log-normal gain per source (excess kurtosis 1.75). Scrambled: each bursty source replaced by its own univariate IAAFT draw (same marginal, kurtosis 1.75, and spectrum; burst timing destroyed). dz_raw, mean over windows [range]:
+
+| Sources | S_m (channel null) | I_m, oracle unmixing | I_m, ICA refit |
+|---|---|---|---|
+| bursty | −.055 [−.094, +.001] | −.075 [−.095, −.042] | −.080 [−.152, −.039] |
+| scrambled | +.004 [−.058, +.076] | −.003 [−.068, +.057] | +.010 [−.065, +.095] |
+
+- **Unmixing is not the cause.** The refit recovers the oracle closely (mean leakage .05 per row) and the oracle fails as badly; with bursty sources the source null overshoots, as I_m did in R2 and R3o.
+- **Burst timing is the cause, and static shape produces nothing.** With the same marginals but no burst timing, the channel-basis departure itself is about zero. So in this synthetic, linearly mixed independent non-Gaussian sources move z only through the within-window timing of their large values: independent bursts make the channel covariance change from second to second, which is a time-varying covariance (route 2 at the channel level) produced by independent generators. The source-basis IAAFT keeps marginals but not that timing, so it cannot absorb it.
+- **Consequence for the design (inferred).** The prereg's "Idea" holds for the population, not for 10-s windows, and the error is not repairable by a better unmixing or a different threshold. Within a window, "route 3 with bursty sources" and "route 2" are the same channel-level structure. The question that remains is whether the gain timing is shared across sources or independent per source, which a source-envelope coupling test (stage 2's Q2, needing no KSG) addresses directly.
+- **Limits.** One synthetic parameter set and 6 windows: the scrambled S_m mean has a standard error of about .02, so "about zero" means |dz_raw| below about .04, against −.055 bursty. Not checked on the real R3 sources.
 
 ## Erratum to the prereg
 
