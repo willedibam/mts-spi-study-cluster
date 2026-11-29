@@ -6,7 +6,8 @@ TIER (from the literature, not from these results): ours; clinical (star): an in
 depth-of-anaesthesia monitor (GE Entropy: spectral entropy, Viertiö-Oja et al. 2004; SEF95; BIS beta ratio, here a band-truncated
 proxy; BIS and its three components, openibis on the 1 kHz archives, bis.py); research: published markers of anaesthetic or conscious state (slow-wave and alpha power, Purdon et al. 2013; Lempel-Ziv,
 Schartner et al. 2015; permutation entropy, Olofsen et al. 2008; aperiodic slope, Lendner et al. 2020; wSMI, King et al. 2013;
-wPLI, Vinck et al. 2011); generic: connectivity summaries not specific to anaesthesia; ablation: Δz's ingredient without its
+wPLI, Vinck et al. 2011); generic: connectivity summaries not specific to anaesthesia (omega complexity, Wackermann 1996, and the
+Gaussian MI rate, bench_spec.py); ablation: Δz's ingredient without its
 surrogate.
   python bench_fig.py <bench results dir> <output stem>      (bis-score.json and bis-windows.csv.gz read from ../bis when present)
 """
@@ -24,9 +25,9 @@ NAMES = {'DZ': r'$\bm{\Delta z}$ (ours)', 'SW': 'slow-wave share', 'ALPHA': 'rel
          'EIG': 'top eigenvalue', 'COHD': 'coherence 1-4', 'COHA': 'coherence 8-13', 'WPLID': 'wPLI 1-4', 'WPLIA': 'wPLI 8-13',
          'KURA': 'Kuramoto 8-13', 'WSMI': 'wSMI', 'MG': 'mean Gaussian MI', 'MK': 'mean KSG MI', 'MKG': 'mean KSG - Gaussian (ablation)',
          'BIS': 'BIS (openibis)', 'BIS30': 'BIS, 30-s average', 'BC1': 'BIS c1: 30-47/11-20 Hz', 'BC2': 'BIS c2: 40-47 Hz share',
-         'BC3': 'BIS c3: 0.5-4/11-20 Hz'}
+         'BC3': 'BIS c3: 0.5-4/11-20 Hz', 'OMEGA': 'omega complexity', 'MIR': 'Gaussian MI rate 1-40'}
 TIERS = (('ours', ('DZ',)), ('clinical', ('BIS', 'BIS30', 'BC1', 'BC2', 'BC3', 'SE', 'SEF95', 'BR')), ('research', ('SW', 'ALPHA', 'LZC', 'PE', 'AP', 'WSMI', 'WPLID', 'WPLIA')),
-         ('generic', ('ABSR', 'EIG', 'COHD', 'COHA', 'KURA', 'MG', 'MK')), ('ablation', ('MKG',)))
+         ('generic', ('ABSR', 'EIG', 'OMEGA', 'COHD', 'COHA', 'MIR', 'KURA', 'MG', 'MK')), ('ablation', ('MKG',)))
 TIER = {m: t for t, ms in TIERS for m in ms}
 ORDER = [m for _, ms in TIERS for m in ms]
 TSTYLE = {'ours': ('#2B2B2B', 1.0), 'clinical': ('#1B7F5E', 1.0), 'research': ('#3E6FB0', .7), 'generic': ('#8C969C', .45),
@@ -41,7 +42,7 @@ def label(m, bold=True):
 
 
 def load(d):
-    """Bench score, sign and windows, with the openibis metrics (MIX left out: the unclamped BIS) merged by window id."""
+    """Bench score, sign and windows, with the openibis metrics (MIX left out: the unclamped BIS) and ../spec (omega, MI rate) merged by window id."""
     d = Path(d); J = json.load(open(d / 'bench-score.json')); S, sign = J['res'], J['sign']; W = pd.read_csv(d / 'bench-windows.csv.gz')
     b = d.parent / 'bis'
     if (b / 'bis-score.json').exists():
@@ -49,6 +50,13 @@ def load(d):
         assert abs(K['res']['DZ']['ratio'] - S['DZ']['ratio']) < 1e-12
         S.update({m: K['res'][m] for m in new}); sign.update({m: K['sign'][m] for m in new})
         W = W.merge(B[['id'] + new], on='id', how='left', validate='1:1'); assert W[new].notna().all().all()
+    for sub, new in (('spec', ['OMEGA', 'MIR']),):
+        b = d.parent / sub
+        if (b / f'{sub}-score.json').exists():
+            K = json.load(open(b / f'{sub}-score.json')); B = pd.read_csv(b / f'{sub}-windows.csv.gz')
+            assert abs(K['res']['DZ']['ratio'] - S['DZ']['ratio']) < 1e-12
+            S.update({m: K['res'][m] for m in new}); sign.update({m: K['sign'][m] for m in new})
+            W = W.merge(B[['id'] + new], on='id', how='left', validate='1:1'); assert W[new].notna().all().all()
     return S, sign, W
 
 
@@ -57,7 +65,7 @@ def main(d, out):
     M = [m for m in ORDER if m in S]                     # BSR omitted: no window below the threshold, constant 0
     figure_style(); plt.rcParams.update({'font.size': 7, 'axes.labelsize': 7, 'xtick.labelsize': 6.3, 'ytick.labelsize': 6.3, 'svg.hashsalt': 'bench'})
     plt.rcParams['text.latex.preamble'] += r'\usepackage{bm}'
-    fig = plt.figure(figsize=(7.2, 5.4), layout='constrained'); ax = fig.subplots(1, 2, width_ratios=(1.55, 1))
+    fig = plt.figure(figsize=(7.2, 5.8), layout='constrained'); ax = fig.subplots(1, 2, width_ratios=(1.55, 1))
     y = np.arange(len(M))[::-1]; cols = ('KT', 'KTMD', 'MD', 'PF')
     H = np.array([[S[m]['by_agent'][g] for g in cols] + [S[m]['sleep']] for m in M])
     a = ax[0]; a.imshow(np.clip(H, -6, 6), cmap='RdBu_r', vmin=-6, vmax=6, aspect='auto', extent=(-.5, 4.5, -.5, len(M) - .5))
