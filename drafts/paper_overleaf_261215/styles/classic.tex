@@ -1,0 +1,16 @@
+% Classic arXiv article: Computer Modern, centred title, numbered [1] citations,
+% Methods after the Introduction.
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage[font=small,labelfont=bf]{caption}
+\usepackage{subcaption}
+\input{styles/article-common}
+\methodsatendfalse
+\renewcommand\Affilfont{\normalfont\small}
+\newcommand{\makefrontmatter}{%
+  \date{\small\papercorrespondence\\[6pt]\today}\maketitle\suppressfloats[t]
+  \begin{abstract}\abstracttext\paperkeywordline\end{abstract}}
+\newcommand{\makebibliography}{\bibliographystyle{unsrtnat}\bibliography{refs}}

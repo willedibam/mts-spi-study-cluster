@@ -1,0 +1,33 @@
+% Learning on Graphs (LoG) 2025 conference style. Options for log_2025:
+%   (none) camera-ready; [review] anonymous proceedings submission; [review,eabstract] anonymous
+%   extended abstract; [preprint] preprint; [eabstract] accepted extended abstract.
+% For [review], remove the Author Contributions and Acknowledgements (they do not count towards the page limit).
+% The style file loads amsmath, microtype, xcolor, caption, geometry, url and hyperref itself.
+\usepackage{log_2025}
+\styleloadshyperreftrue
+% First-page footer ("Proceedings of the ... Learning on Graphs Conference"): this line removes it.
+\makeatletter\renewcommand{\@notice}{}\makeatother
+\usepackage{subcaption}
+\usepackage[numbers,compress,sort]{natbib}
+\methodsatendfalse
+\ifblockparagraphs\else
+  \setlength{\parindent}{1em}\setlength{\parskip}{0pt}
+\fi
+\makeatletter
+\def\paper@names{}\def\paper@short{}\def\paper@affils{}\def\paper@emails{}
+\newcommand{\addaffil}[2]{\g@addto@macro\paper@affils{\\ #2}}
+\newcommand{\addauthor}[3]{%
+  \ifx\paper@names\@empty
+    \g@addto@macro\paper@names{#1}\g@addto@macro\paper@short{#1}%
+  \else
+    \g@addto@macro\paper@names{ \and #1}\g@addto@macro\paper@short{ and #1}%
+  \fi
+  \ifx\relax#3\relax\else\g@addto@macro\paper@emails{\\ \email{#3}}\fi}
+% Authors are hidden under [review].
+\author[\paper@short]{\paper@names\paper@affils\paper@emails}
+\makeatother
+\newcommand{\makefrontmatter}{%
+  \maketitle\suppressfloats[t]
+  \begin{abstract}\abstracttext\end{abstract}}
+\newcommand{\backhead}[1]{\section*{#1}}
+\newcommand{\makebibliography}{\bibliographystyle{unsrtnat}\bibliography{refs}}

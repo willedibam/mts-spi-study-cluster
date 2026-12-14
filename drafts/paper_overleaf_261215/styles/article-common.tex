@@ -1,0 +1,29 @@
+% Shared by the article-based styles (nature, classic, mlpreprint): authors via authblk,
+% paragraph spacing and back-matter headings.
+\usepackage{authblk}
+\renewcommand\Authands{ and }
+\ifblockparagraphs
+  \usepackage[skip=0.5\baselineskip]{parskip}
+\fi
+\newcounter{paperaffil}
+\makeatletter
+\newcommand{\addaffil}[2]{%
+  \stepcounter{paperaffil}%
+  \expandafter\xdef\csname paperaffil@#1\endcsname{\arabic{paperaffil}}%
+  \edef\@tempa{\noexpand\g@addto@macro\noexpand\paper@affils{\noexpand\affil[\arabic{paperaffil}]}}\@tempa
+  \g@addto@macro\paper@affils{{#2}}}
+\def\paper@affils{}
+\AtBeginDocument{\paper@affils}	% authblk wants \author before \affil
+\newcommand{\addauthor}[3]{%
+  \ifx\relax#3\relax
+    \edef\@tempa{\noexpand\author[\csname paperaffil@#2\endcsname]}%
+  \else
+    \gdef\paper@email{#3}%
+    \edef\@tempa{\noexpand\author[\csname paperaffil@#2\endcsname,*]}%
+  \fi
+  \@tempa{#1}}
+\newcommand{\papercorrespondence}{%
+  \ifdefined\paper@email $^*$Correspondence: \href{mailto:\paper@email}{\paper@email}\fi}
+\makeatother
+\newcommand{\paperkeywordline}{\par\medskip\noindent\textbf{Keywords:} \paperkeywords}
+\providecommand{\backhead}[1]{\section*{#1}}

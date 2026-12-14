@@ -1,0 +1,300 @@
+% =====================================================================
+% MANUSCRIPT SWITCHES: the only lines to edit to change the layout.
+% =====================================================================
+\def\paperstyle{nature}
+%   nature     : Nature-style preprint (Times, sans-serif headings, superscript refs, Methods last)
+%   classic    : classic arXiv article (Computer Modern, centred title, [1] refs, Methods after Introduction)
+%   mlpreprint : ML-style arXiv preprint (Times, ruled title, "A preprint" header, Methods after Introduction)
+%   revtex     : REVTeX 4.2, Physical Review E two-column (Methods after Introduction)
+%   log        : Learning on Graphs 2025 conference (options in styles/log.tex)
+\newif\ifblockparagraphs
+\blockparagraphstrue	% paragraphs unindented, separated by half a line; comment out for indented paragraphs
+\newif\ifdraftnotes
+\draftnotestrue			% \draftnotesfalse hides all comments (highlights keep their text, unhighlighted)
+
+% Pass xcolor options before any class loads xcolor, to avoid an option clash.
+\PassOptionsToPackage{table}{xcolor}        % \rowcolors / \rowcolor in tables
+
+\def\stylerevtex{revtex}
+\ifx\paperstyle\stylerevtex
+  \documentclass[aps,pre,reprint,superscriptaddress,nofootinbib,floatfix]{revtex4-2}
+\else
+  \documentclass[11pt]{article}
+\fi
+
+% Each styles/<name>.tex sets fonts, layout, citations, paragraph spacing and the methods position,
+% and defines \addaffil, \addauthor, \makefrontmatter, \backhead and \makebibliography.
+\usepackage{amsmath}
+\usepackage{etoolbox}						% \AtEndPreamble (used for cleveref below)
+\newif\ifmethodsatend
+\newif\ifstyleloadshyperref
+\input{styles/\paperstyle}
+\usepackage{booktabs}						% professional-quality tables
+\usepackage{multirow}						% tabular cells spanning multiple rows
+\usepackage{tabularx}						% fixed-width tables with X columns
+\makeatletter\@ifpackageloaded{newtxmath}{}{\usepackage{amssymb}}\makeatother	% blackboard math symbols (newtxmath has its own)
+\usepackage{bm}								% bold math
+\usepackage{graphicx}						% figures
+\graphicspath{{figures/}}					% figures are PDFs converted from the repo's SVGs
+\usepackage{siunitx}						% \SI{3}{\second}; S table columns
+\usepackage{xcolor}
+\usepackage{soul}							% \hl highlighting for annotations
+% \usepackage{algorithm}					% algorithm floats
+% \usepackage{algpseudocode}				% pseudocode inside them
+% \usepackage{tikz}							% schematics drawn in TikZ
+\ifstyleloadshyperref\else\usepackage{hyperref}\fi
+\definecolor{linkblue}{RGB}{25,60,150}
+\AtEndPreamble{\hypersetup{colorlinks,linkcolor=linkblue,citecolor=linkblue,urlcolor=linkblue}}
+% cleveref must load after hyperref (LoG loads hyperref at the end of the preamble)
+\AtEndPreamble{\usepackage[capitalise,nameinlink]{cleveref}}	% \cref{fig:x} -> "Figure 1"
+
+% --- annotation macros ---------------------------------------------------
+\definecolor{benorange}{RGB}{255,102,51}
+\definecolor{mypurple}{RGB}{129,51,255}
+\definecolor{benhlyellow}{RGB}{255,242,140}
+\definecolor{willgreen}{RGB}{0,255,0}
+\ifdraftnotes
+  \newcommand{\ben}[1]{\textcolor{benorange}{[#1]}}
+  \newcommand{\benrp}[1]{\textcolor{mypurple}{[#1]}}
+  \newcommand{\benhl}[1]{{\sethlcolor{benhlyellow}\hl{#1}}}
+  \newcommand{\will}[1]{\textcolor{mypurple}{[#1]}}
+  \newcommand{\willhl}[1]{{\sethlcolor{willgreen}\hl{#1}}}
+\else
+  \newcommand{\ben}[1]{}
+  \newcommand{\benrp}[1]{}
+  \newcommand{\benhl}[1]{#1}
+  \newcommand{\will}[1]{}
+  \newcommand{\willhl}[1]{#1}
+\fi
+
+% --- table style ----------------------------------------------------------
+\definecolor{tableheader}{HTML}{C6D9E8}
+\definecolor{tablestripe}{HTML}{EDF3F8}
+
+% --- project macros -------------------------------------------------------
+\DeclareMathOperator*{\argmin}{arg\,min}
+\DeclareMathOperator*{\argmax}{arg\,max}
+
+% --- front matter -----------------------------------------------------------
+% Single paragraph, ideally 4--6 sentences, no citations.
+\newcommand{\abstracttext}{%
+\will{Abstract.}%
+}
+\newcommand{\paperkeywords}{multivariate time series, statistics of pairwise interactions, representation learning, dependence}
+
+\title{Learning mechanistic similarity in multivariate time series}
+% \addaffil{key}{address} before the authors; \addauthor{name}{affiliation key}{email, or empty}.
+% An author given an email is marked as the corresponding author.
+\addaffil{usyd}{School of Physics, The University of Sydney, Sydney, NSW, Australia}
+\addauthor{Will Edibam}{usyd}{will.edibam@sydney.edu.au}
+\addauthor{Ben D. Fulcher}{usyd}{}
+
+\begin{document}
+
+\makefrontmatter
+
+% ---------------------------------------------------------------------------
+% FIGURES. Each source SVG has a PDF sibling in the repo; upload the PDF to
+% figures/ and include it by basename. Placeholder titles/captions below.
+% ---------------------------------------------------------------------------
+\begin{figure*}[ht]
+	\centering
+	\includegraphics[width=\linewidth]{method-schematic-helvetica}	% 2026-11-18 schematic (commit cc7970a9), Helvetica rendition
+	% \includegraphics[width=\linewidth]{method-schematic}		% previous schematic (2026-10-30), outdated
+	\caption{\textbf{The SPI--SPI representation.} \will{Placeholder caption. From an $M$-channel recording, compute every SPI over all ordered channel pairs; each SPI's edge profile is correlated with every other's to give $z_{ab}$; the vector of $z_{ab}$ is a fixed-length representation independent of $M$ and $T$.}}
+	\label{fig:method}
+\end{figure*}
+
+\section{Introduction}
+\textbf{Motivation: why is it important to compare multivariate time series?}
+Many of the properties that distinguish complex systems are properties of how their constituents interact. Cognition, a climate teleconnection, and systemic financial risk are not attributes of a single cortical region, ocean basin, or asset's volatility \cite{bassett2017network, tsonis2004architecture, mantegna1999hierarchical}. Multivariate time series (MTS), simultaneous recordings of many interacting univariate.
+
+\begin{itemize}
+    \item 
+\end{itemize}
+
+
+\section{Introduction}
+\label{sec:intro}
+\will{Introduction.}
+Many of the properties that distinguish complex systems are properties of how their constituents interact. Cognition, a climate teleconnection, and systemic financial risk are not attributes of a single cortical region, ocean basin, or asset's volatility \cite{bassett2017network, tsonis2004architecture, mantegna1999hierarchical}. Multivariate time series (MTS), simultaneous recordings of many interacting univariate components, are the main empirical access to those interactions. Many scientific questions about such systems are therefore comparisons between multivariate time series: a young brain against an ageing one, a patient against a control, a system before and after an intervention, or two systems that may share a common organizational principle. Important information for analysis between systems may lie within individual channels, though much of it is encoded in the dependency structures \emph{between} channels -- the coupling \cite{friston2011functional, runge2019inferring}. A significant
+
+The prevailing way to make dependence comparable is to summarise it. A pairwise statistic, such as a correlation, coherence, Granger-causal or transfer-entropy estimate, or phase-locking index, is computed for every pair of channels. The resulting matrix of coupling strengths then stands in for the recording in all downstream analysis \cite{pereda2005nonlinear,bastos2016tutorial}. When channels correspond across recordings, these matrices are compared entry by entry or through their geometry, as in connectome fingerprinting \cite{finn2015functional}, dynamic functional connectivity \cite{hutchison2013dynamic} and Riemannian classification \cite{barachant2012multiclass,dadi2019benchmarking}. When channels do not correspond, the matrix is abstracted further into mean coupling, edge-weight distributions or network topology \cite{bullmore2009complex,rubinov2010complex}, which brings its own sensitivities to network size and density \cite{vanwijk2010comparing,tantardini2019comparing}. Multilayer approaches keep several such matrices, typically one per frequency band, as the layers of one network \cite{brookes2016multilayer,buldu2018frequency}. Machine learning takes one of three routes. It infers an adjacency of interaction strengths \cite{wu2020connecting,jin2024gnn4ts}, discards cross-channel dependence by treating channels independently \cite{nie2023patchtst,han2024capacity}, or learns dependence end to end in coordinates that have no stated meaning \cite{liu2024itransformer,woo2024moirai}. Across these traditions the primitive is the same: how strongly pairs of components are coupled, under one or a few chosen notions of coupling. Each further abstraction trades information for comparability, and none can restore what the first summary removed, because any function of two identical strength matrices is identical.
+
+Hundreds of pairwise statistics exist because dependence has many facets. It can be linear or nonlinear, instantaneous or lagged, directed or symmetric, carried by phase or by amplitude, and confined to one frequency band or spread across several. Choosing a statistic fixes, before any data are seen, the sense in which components are taken to interact; the matrix then reports how strongly they interact in that sense. Pearson correlation measures linear, zero-lag association. The phase-lag index discards zero-phase coupling by design, to suppress volume conduction \cite{nolte2004identifying,stam2007phase}. Transfer entropy depends on the history length it is given \cite{schreiber2000measuring,wibral2013measuring}. Systematic comparisons find that conclusions about network organisation, structure–function correspondence, individual identification and behavioural prediction can change substantially with the statistic \cite{smith2011network,wang2014systematic,liu2025benchmarking}. The \textit{pyspi} library extended the highly comparative approach of univariate time-series analysis \cite{fulcher2013highly,fulcher2017hctsa} to pairwise dependence. Its more than two hundred statistics of pairwise interactions (SPIs) make the choice of statistic empirical rather than conventional \cite{cliff2023unifying}, and across tasks the best and worst statistics differ widely in performance \cite{cliff2023unifying,bryant2024extracting}. \will{ALIGN: quote the published spread.}
+
+Choosing well does not change what is represented. A pairwise statistic compresses the relationship between two time series, a joint process with form, timing and spectral content, into one number. That map is many-to-one: relationships of very different form can share a correlation coefficient \cite{anscombe1973graphs}, and correlation summarises dependence completely only for elliptical distributions \cite{embrechts2002correlation}. Two recordings can therefore share every zero-lag correlation while their components interact differently. In one, components move together without delay; in the other, they follow one another at delays that differ from pair to pair. Every analysis built on that matrix, whether entry-wise, spectral or topological, returns the same answer for both. A change in \emph{how} components interact is therefore not invisible to a strength representation; it is aliased. A fixed statistic registers at most a change in its value, which cannot be distinguished from a change in coupling strength, and a better statistic changes which differences are aliased, not whether some are. Such differences occur in real systems. Between wakefulness and slow-wave sleep, networks defined by zero-lag correlation are largely preserved, while the lag structure of propagated activity reorganises \cite{mitra2015propagated}. Axonal conduction delays vary systematically across the human cortex \cite{lemarechal2022atlas} and continue to shorten into adulthood \cite{vanblooijs2023developmental}. Transitions between dynamical regimes are a further case. At a synchronisation transition the coupling law stays fixed, while the observed dependence between components reorganises, for example from intermittent phase slips to sustained locking \cite{arenas2008synchronization}. Statements about such changes, that interactions became more variably delayed or changed from intermittent to locked, map onto experiments more directly than a list of edges that strengthened or weakened. Neither kind of statement identifies mechanism on its own \cite{mehler2018lure,reid2019advancing}.
+
+The character of dependence has not been ignored, but it has been interrogated one hypothesis at a time.
+\begin{itemize}
+	\item \emph{Nonlinearity.} Surrogate-data tests ask whether a dependence exceeds what a linear Gaussian process could produce \cite{theiler1992testing,prichard1994generating,schreiber2000surrogate}. Comparisons of linear with nonlinear redundancies \cite{palus1995testing}, or of mutual information with its Gaussian counterpart, quantify nonlinear interdependence in electroencephalography \cite{breakspear2002detection} and functional magnetic resonance imaging \cite{hlinka2011functional}. Contrasts between linear and nonlinear dependence networks have characterised climate dynamics and financial crises \cite{donges2009complex,haluszczynski2017linear}.
+	\item \emph{Timing.} Cross-correlograms \cite{perkel1967neuronal}, lag-structure analyses \cite{mitra2014lag} and delay-resolved transfer entropy \cite{wibral2013measuring} target delays.
+	\item \emph{Phase versus amplitude.} Phase- and amplitude-coupling patterns have been contrasted directly \cite{engel2013intrinsic,siems2020dissociated,mostame2020phase}.
+	\item \emph{Redundancy versus synergy.} Information decomposition separates redundant from synergistic interaction \cite{luppi2022synergistic}.
+\end{itemize}
+
+Each of these approaches detects a change of character only if the researcher already suspects which kind of change to test. Agreement between statistics has itself been studied in two ways. Analytically, it appears as fixed relations that hold under Gaussianity and whose violation signals non-Gaussian coupling \cite{nolte2020mathematical}. Empirically, it has been measured and averaged over recordings to characterise the statistics \cite{cliff2023unifying,liu2025benchmarking}, not to describe an individual recording. A vector of per-statistic summaries can register a change of character, but only as a shift in apparent strength, and any recording-wide change in gain or signal-to-noise ratio moves all of its entries together. What such summaries discard is which channel pairs score jointly high or low across statistics. That joint organisation is where character becomes visible, and to our knowledge it has not been used to represent a recording.
+
+We propose such a representation by inverting the role of the statistic library: rather than selecting the best statistic, we measure how statistics relate within a recording. Each statistic's values over all channel pairs of a recording form its \emph{edge profile}. For SPIs $a$ and $b$ computed on an $M$-channel recording, $z_{ab}$ is the correlation between their edge profiles across all $M(M-1)$ ordered off-diagonal entries, so both directions of every channel pair are retained. The vector of all $z_{ab}$ is the SPI–SPI representation. A coordinate $z_{ab}$ is high when two statistics order channel pairs alike. It falls when the property that distinguishes them varies across pairs independently of shared strength. If delays vary from pair to pair, Euclidean distance and its lag-tolerant counterpart disagree about which pairs are closest. If the form of dependence varies, Pearson correlation, Spearman correlation and mutual information disagree about which pairs are most dependent. The representation therefore targets how the character of dependence is organised across a system; a change applied uniformly to every pair registers only weakly.
+
+Because $z_{ab}$ is unchanged by positive affine rescaling of either profile, recording-wide shifts in a statistic's level or spread do not register as change. Coupling strength can still affect $z$ through the shape of the profiles. For linear Gaussian data, many coupling measures are fixed functions of coherency \cite{nolte2020mathematical}, so the spread of strength across pairs alone determines part of $z$. We therefore test readings against multivariate linear surrogates that preserve the cross-spectra, and with them that spread, together with each channel's amplitude distribution \cite{prichard1994generating,schreiber2000surrogate}, and report each reading net of its surrogate. The construction also requires heterogeneity across pairs in both profiles, and it becomes ill-conditioned when a statistic saturates. Each coordinate is indexed by two statistics with documented assumptions, which proposes a candidate interpretation. As with any multivariate readout \cite{haufe2014interpretation}, we accept that interpretation only after perturbation, surrogate and transfer tests.
+
+Comparable second-order constructions compare neural representations \cite{kriegeskorte2008representational,kornblith2019similarity} and the layers of multiplex networks \cite{nicosia2015measuring,dedomenico2015structural}. The same across-edge correlation, applied between structural and functional connectivity, tracks brain development \cite{baum2020development}. Here the layers are alternative notions of dependence evaluated on one system.
+
+The construction also addresses the comparability problem that motivated topological abstraction. The dimension of $z$ depends only on the number of statistics, not on the number of channels or samples. Recordings of different sizes, sensor layouts and systems therefore share one coordinate system without channel correspondence. A shared coordinate system does not by itself make positions comparable: estimates depend on recording length and channel count, and sampling must be matched to each system's timescales. We quantify these dependencies. \will{ALIGN}
+
+We demonstrate the representation
+
+% Methods lives in sections/methods.tex: here, or after the Conclusion in the nature style.
+\ifmethodsatend\else
+  \input{sections/methods}
+\fi
+
+\section{Results}
+\label{sec:results}
+We first show, in two constructed systems, that single coordinates of $z$ read named properties of dependence: its functional form and its timing (\cref{sec:cases}). We then ask three questions of the whole vector. Does it organise recordings by the process that generated them, across channel counts and record lengths (\cref{sec:proof})? Without labels, does its leading direction follow a physical transition (\cref{sec:transitions})? And in cortical recordings, does it register a change in dependence that a summary of coupling strength does not express (\cref{sec:mi})?
+
+\subsection{Case studies}
+\label{sec:cases}
+In each case, one property of dependence is varied on a subset of channel pairs while the distribution of coupling strength is held fixed, and the recording is read by three statistics whose assumptions are nested (\cref{fig:cases}). Adjacent statistics differ by a single tolerance, so a fall in their agreement can be traced to the property that tolerance concerns.
+
+\subsubsection{Linear, monotone and non-monotone dependence}
+\label{sec:cases-form}
+Pearson correlation $r$, Spearman correlation $\rho$ and mutual information (MI) form a ladder of nested invariances: $r$ is unchanged by positive affine transformations of each variable, $\rho$ by any strictly increasing transformation, and MI by any invertible one. Each rung therefore registers a form of dependence that the rung below misreads. We built recordings in which three blocks of channels observe one latent signal, each block through its own map, with the same set of channel strengths in every block (\cref{fig:cases}, top a; \cref{sec:methods-cases}). Changing one block's map changes the form of dependence on a third of the edges and leaves the distribution of strength untouched.
+
+When every map is linear, the three statistics rank edges alike. $z(r,\rho) = 1.00$, and $z(\rho,\mathrm{MI}) = 0.94$ (mean over 20 realisations; s.d.\ $< 0.004$). The second value sits below one because, under Gaussian dependence, MI is a convex function of correlation: the edges lie on the Gaussian curve (\cref{fig:cases}, top c, right), so the ranks agree but a Pearson-type coordinate registers the curvature. Readings are therefore relative to this reference, not to one.
+
+Passing one block through a monotone map, $\sinh(2w)$, separates $r$ from the other two. The map leaves the copula of every pair unchanged, so $\rho$ and MI are unchanged edge by edge and $z(\rho,\mathrm{MI})$ holds at $0.94$. Pearson $r$, in contrast, is attenuated by different amounts on different kinds of edge. For jointly Gaussian inputs with correlation $c$, a monotone--linear pair has $r = \kappa c$ for a constant $\kappa < 1$, whereas a monotone--monotone pair has $r = \sinh(4c)/\sinh 4$, which compresses weak pairs far more than strong ones. The edges are reordered (\cref{fig:cases}, top c, middle), and $z(r,\rho)$ falls to $0.50 \pm 0.12$. Its larger spread across realisations reflects the heavy tails of the transformed channels, which make sample Pearson correlations unstable.
+
+Folding one block instead, $w^2$, separates MI from the two correlations. A folded channel and a linear one are uncorrelated in population, in rank as well as in value, so $r$ and $\rho$ both assign those edges zero and continue to agree, $z(r,\rho) = 0.995$. MI still detects the dependence and assigns those edges values that grow with strength (\cref{fig:cases}, top c, right), so $z(\rho,\mathrm{MI})$ falls to $0.62 \pm 0.01$ and $z(r,\mathrm{MI})$ to $0.59$.
+
+The two coordinates thus form a code for the form of dependence (\cref{fig:cases}, top b). A fall in $z(r,\rho)$ alone indicates monotone nonlinearity; a fall in $z(\rho,\mathrm{MI})$ alone indicates non-monotone dependence; and a recording containing both kinds of block falls in both ($z(r,\rho) = 0.87$, $z(\rho,\mathrm{MI}) = 0.62$). A per-statistic summary sees the same recordings differently. Under the monotone map the mean of $\rho$ and of MI are unchanged in population, and only the mean of $r$ drops, which cannot be told apart from weaker coupling \will{report the measured per-SPI means}. None of these contrasts is new on its own: comparing linear with nonlinear dependence measures is an established test for nonlinearity \cite{palus1995testing,hlinka2011functional}. What differs is that no comparison was chosen in advance. Both readings are coordinates of one representation, and which coordinate moves identifies the change.
+
+\subsubsection{Instantaneous, lagged and warped dependence}
+\label{sec:cases-timing}
+Euclidean distance (ED), its lag-tolerant counterpart (xED) and dynamic time warping (DTW) \cite{sakoe1978dynamic} form the corresponding ladder for timing. ED compares two signals sample by sample. xED takes the smallest Euclidean distance over constant shifts, and so tolerates a fixed delay. DTW lets the alignment itself vary along the record, and so also tolerates a delay that changes in time. Each rung absorbs a misalignment that the rung below counts as dissimilarity. We built recordings in which three blocks of five channels observe one smooth signal, with the same schedule of observation noise in every block, and gave one block either constant delays of one to five samples or zero-mean sinusoidal delays with amplitudes of two to ten samples (\cref{fig:cases}, bottom; \cref{sec:methods-cases}). Only the alignment between channels differs between configurations.
+
+With all blocks aligned, ED and xED agree exactly, $z(\mathrm{ED},\mathrm{xED}) = 1.00$, and DTW nearly so, $z(\mathrm{xED},\mathrm{DTW}) = 0.99$ (mean over 20 realisations); the shortfall is alignment freedom that DTW spends on observation noise. Constant delays separate ED from the other two. On lagged edges ED grows with the delay while xED removes it, so the two rank edges differently and $z(\mathrm{ED},\mathrm{xED})$ falls to $0.26 \pm 0.02$, while xED and DTW, which both absorb a fixed shift, still agree ($0.99$). Varying delays give the complementary pattern. A delay that oscillates about zero has no single best shift, so xED behaves as ED, $z(\mathrm{ED},\mathrm{xED}) = 1.00$, whereas DTW follows the oscillation and $z(\mathrm{xED},\mathrm{DTW})$ falls to $0.43 \pm 0.03$. A recording with both kinds of block falls on both coordinates ($0.62$ and $0.42$).
+
+As with form, the pair of coordinates locates the change: a fall in $z(\mathrm{ED},\mathrm{xED})$ alone indicates delays that are fixed over the record, and a fall in $z(\mathrm{xED},\mathrm{DTW})$ alone indicates delays that vary within it. Neither coordinate estimates a delay. Each reports which alignment rule matters for how dissimilarity is organised across pairs, a property that any single distance, lag-tolerant or not, discards.
+
+\begin{figure*}[ht]	% too tall for h or t (~0.9 page); p lets it take its own page instead of blocking later floats
+	\centering
+	\includegraphics[width=\linewidth,height=0.45\textheight,keepaspectratio]{case-form-ladder}\par\vspace{6pt}
+	\includegraphics[width=\linewidth,height=0.45\textheight,keepaspectratio]{case-drift-blocks}
+	\caption{\textbf{Pairs of statistics read the form and timing of dependence.} \will{Placeholder caption. Top: form ladder (linear, monotone, non-monotone) read by $\{r, \rho, \mathrm{MI}\}$. Bottom: delay structure (no lag, lag, warping) read by $\{\mathrm{ED}, \mathrm{XED}, \mathrm{DTW}\}$. NB both halves carry their own panels a--c; re-letter the bottom d--f at source.}}
+	\label{fig:cases}
+\end{figure*}
+
+\subsection{Separating generative mechanisms across systems and recording sizes}
+\label{sec:proof}
+If coordinates of $z$ read properties of dependence, recordings from one generative process should share a region of $z$-space whatever their size, and recordings from different processes should not, even where the processes share a coupling graph. We simulated nine classes (\cref{sec:methods-proof}): two variants in each of four families, and a one-dimensional wave equation. The families are independent noise, Gaussian or Cauchy; vector autoregressions on a ring that place the same total weight either on a channel's own past or on its neighbours'; all-to-all Kuramoto oscillators with fast or slow natural frequencies \cite{kuramoto1984chemical}; and coupled map lattices in the intermittent or the fully developed turbulent regime \cite{kaneko1989spatiotemporal}. Each class was observed with $M \in \{8, 16, 32\}$ channels and $T \in \{500, 1000, 2000\}$ samples, ten instances per cell, giving 810 recordings, each mapped to the same coordinate system.
+
+Recordings grouped by generator, not by size (\cref{fig:proof}a). Holding out each $(M,T)$ cell in turn, five nearest neighbours in the leading 50 principal components, fitted without labels, assigned 808 of the 810 recordings to their class. The two exceptions are eight-channel windows of an intermittent lattice that sit among Gaussian noise. In one, all eight sites follow the same period-3 orbit throughout, so every pair is identical; in the other, dependence is weak and nearly uniform across pairs (\cref{fig:strays}). That two recordings at opposite extremes of coupling strength land together argues against reading $z$ as a strength summary. It also marks a limit: when all pairs are alike, the statistics have no variation across pairs to agree about, and $z$ cannot tell complete locking from independence.
+
+Single coordinates make the separation legible (\cref{fig:proof}b). For each family, one coordinate was chosen with class labels on six instances per cell and is shown on the remaining four, which it orders without error in every cell. Spearman correlation against covariance separates the two noises: with independent channels both profiles are sampling fluctuations, which ranks and moments estimate alike under Gaussian tails ($z = 0.96$) but which a few extreme samples dominate in the moments under Cauchy tails ($z = 0.02$). Transfer entropy against lagged mutual information separates the autoregressions: lagged mutual information credits everything the source's past shares with the target's present, transfer entropy only what remains once the target's own past is known \cite{schreiber2000measuring}, so moving weight between self-memory and neighbours changes how the two profiles correspond. Lag-1 correlation against the maximum of the cross-correlation separates the oscillators. Slow oscillators complete less than one cycle per record, so correlation barely depends on lag and the two profiles agree ($z = 0.99$); fast ones complete several cycles, and lag-1 correlation and best-aligned correlation no longer rank pairs alike ($z = -0.06$). Correlation at lags 1 and 2 separates the lattice regimes: intermittency, organised by period-3 laminar phases, orders pairs alike at the two lags ($z = 0.99$), whereas developed turbulence alternates with period 2, so the two lags have opposite parity and order pairs in reverse ($z = -0.97$). These readings name what each pair of statistics registers in these generators, not a general meaning of the coordinate. Per-statistic means also separate these classes; what $z$ adds is one coordinate system across recording sizes whose axes can be read.
+
+\begin{figure*}[ht]
+	\centering
+	\includegraphics[width=\linewidth]{proof-of-concept}
+	\caption{\textbf{One coordinate system separates generative mechanisms across recording sizes.} \will{Placeholder caption. (a) t-SNE of $z$ for nine classes; marker area encodes $M$, shape encodes $T$; carpets show example recordings of each variant, height $\propto M$ and width a time window. Two $M=8$ intermittency recordings sit with Gaussian noise: in one, all eight sites stay on the same period-3 orbit; in the other, dependence is weak and nearly uniform at $T=500$ (\cref{fig:strays}). Contour shape carries no meaning. (b) One fixed coordinate per family pair separates its variants.}}
+	\label{fig:proof}
+\end{figure*}
+
+\subsection{Unsupervised inference of dynamical transitions}
+\label{sec:transitions}
+An order parameter summarises the collective state of a system as a control is swept, and is defined by its physics, not by statistics of interaction. We asked whether the leading principal component of $z$, fitted without the order parameter or the control, follows one (\cref{sec:methods-order}). The demanding case is cross-frequency locking. Two oscillator communities lock at a 2:1 frequency ratio as the coupling between them grows \will{cite model}, while their waveforms remain almost uncorrelated, so mean correlation is nearly blind to the transition. We added a third, uncoupled community and, independently in each recording, measurement noise of random amplitude, so that signal quality varies across recordings as much as coupling does. On 168 held-out recordings ($M = 24$), the leading component $q$ of centred $z$ tracked the locking index $Q$ with $|\rho_s| = 0.87$. Mean absolute correlation gave $0.03$ and the leading component of per-statistic means $0.02$; both followed the measurement noise (\cref{fig:transitions}). The largest loadings of $q$ are on lagged correlations: as frequencies pull into locking, delayed dependence is redistributed within communities. In example recordings, transfer entropy between the locking communities rises while their waveform similarity does not.
+
+The advantage has a definite scope. Without measurement noise, the leading component of per-statistic means also steps at locking. The advantage is an ordering of variance, not an invariance: noise, which rescales dependence, becomes the second component of $z$ rather than the first, and a nuisance that changes the type of dependence, such as a shared common-mode signal, defeats it. In three further systems $q$ tracked the order parameter while simple strength summaries matched or exceeded it in rank association. In a fine sweep through the locking boundary of a Stuart--Landau population \cite{matthews1990phase}, $q$, the mean order parameter and its fluctuations all changed most sharply in the same sampled interval of the control, $[0.720, 0.725]$ ($|\rho_s| = 0.89$, against $0.91$ for mean absolute correlation). Through collective period doubling in a two-dimensional coupled map lattice \will{cite}, the values were $0.88$ and $0.97$. In a network of electronic oscillators \will{cite}, $q$ moved through 43\% of its range in the single step of the control at which the last oscillators stopped slipping phase, whereas the strength summaries changed most before locking and tracked the spread of oscillator frequencies at least as closely ($0.89$ against $0.95$). Collective order is therefore accessible to a readout that never sees it, and when signal quality rather than coupling dominates edge strengths, it remains accessible where strength summaries lose it.
+
+\begin{figure*}[ht]
+	\centering
+	\includegraphics[width=\linewidth]{order-parameter-inference}
+	\caption{\textbf{SPI--SPI coordinates infer an order parameter without supervision.} \will{Placeholder caption.}}
+	\label{fig:transitions}
+\end{figure*}
+
+\subsection{Under anaesthesia, correlation predicts less of which cortical pairs share information}
+\label{sec:mi}
+Finally, we asked whether a single minimal pair registers a change of dependence character in real recordings. For every electrode pair in macaque electrocorticography \cite{yanagawa2013}, we normal-scored each channel and estimated instantaneous mutual information twice: $G$, the value implied by the pair's correlation under a Gaussian, and $K$, a nearest-neighbour estimate that assumes no form \cite{kraskov2004}. With normal-scored margins, $K - G$ estimates the information a pair shares beyond the Gaussian with its correlation \cite{ince2017}, and $z(G,K)$ asks whether correlation still predicts which pairs share most information. A change of spectrum alone can move $z$ at finite sample size, so each window is compared with a joint IAAFT surrogate that keeps its cross-spectra \cite{schreiber2000surrogate}, and $\Delta z$ is the difference relative to eyes-closed wake (\cref{fig:mi}). We call the dependence that $\Delta z$ registers nonlinear in the surrogate-data sense: dependence beyond the linear-Gaussian expectation, whatever produces it \cite{theiler1992testing}.
+
+$\Delta z$ fell in all 23 drug sessions, across four agents and four animals (\cref{fig:mi}c): by $0.016$ under ketamine and under ketamine--medetomidine, $0.012$ under propofol and $0.006$ under medetomidine. The session-pooled change, $-0.013$, is about 3.3 standard deviations of eyes-open wake windows, and every animal's mean was negative (one-sided $t_3 = -6.1$, $p = 0.004$). The fall held with ten neighbours in place of four and with a Gaussian-kernel estimate in place of $K$, and normal-scoring excludes changes in the channels' marginal distributions.
+
+$\Delta z$ measures organisation, not amount. The mean information in excess of the surrogate rose under ketamine and fell under propofol, while $\Delta z$ fell under both. Nor is the departure a fixed curvature of the coupling. Refitting the surrogate within segments of each window, which admits linear-Gaussian dependence that changes between segments, kept the full change with 5-s and 2-s segments, excluding slow drift as its source, but only $0.43$ of it with 1-s segments and $0.29$ with 0.5-s segments. In calibration, a static curved coupling kept $0.92$ at 1~s, whereas a gain or coupling that changed over seconds kept $0.36$--$0.55$. Most of the departure therefore has the form of a mixture: dependence close to linear-Gaussian within a second, with a gain or coupling that differs between seconds. The calibration does not separate these generators outright, so this describes the form of the departure, not its mechanism.
+
+The direction replicated in two further species on the same axis (\cref{fig:mi}d). In mouse EEG during isoflurane induction \cite{claar2023}, all nine mice whose windows met a preregistered selection, matched to wake for amplitude and bursting, showed a fall ($-0.0063$; 95\% interval $[-0.0095, -0.0034]$). In human electrocorticography recorded awake and under propofol \cite{vanblooijs2023prios}, $\Delta z$ fell in six of seven patients ($-0.0083$; $[-0.0163, -0.0002]$; one-sided $p = 0.023$). Here awake and anaesthetised recordings came from different days and settings, and electrodes carrying a stimulation pulse were left out of each epoch, a step taken after inspecting the data.
+
+The change is not specific to anaesthesia. In the macaque, sleep moved $\Delta z$ in the same direction by about a tenth as much ($-0.001$, all seven sessions), and within sleep it fell slightly with slow-wave content. Macaque sleep, however, rarely reached the delta-band fractions of the drug windows, and in human intracranial recordings deep NREM sleep lowered $\Delta z$ as far as anaesthesia lowered it in the macaque ($-0.014$ for stage N3 against wake, 62 of 64 patients) \will{cite MNI Open iEEG Atlas}, although there wake was recorded by day and sleep at night. A parsimonious reading, still to be tested in the same subjects at matched slow-wave content, is a reorganisation of cortical dependence shared by anaesthesia and deep sleep. It is not a change of strength in disguise: among the dependence measures we compared, including mean correlation, coherence, phase-lag and phase-synchrony indices and mean mutual information, $\Delta z$ alone moved in one direction under all four agents, whereas every coupling summary moved in opposite directions under ketamine and propofol.
+
+\begin{figure*}[p]	% full width with its caption: its own page
+	\centering
+	\includegraphics[width=\linewidth]{mi-figure}
+	\caption{\textbf{Under anaesthesia, information sharing across cortical pairs becomes more nonlinear.}
+	Macaque electrocorticography \cite{yanagawa2013}: 10-s windows, 32 normal-scored electrodes. For each of the 496 pairs, $G=-\tfrac12\log(1-r^2)$ is the mutual information (MI) of a Gaussian with the pair's correlation $r$, and $K$ is a nearest-neighbour (KSG) estimate \cite{kraskov2004}; with normal-scored margins, $K-G$ estimates the departure from that Gaussian \cite{ince2017}. A window's coordinate is $z=\operatorname{corr}(G,K)$ over pairs; $\Delta z$ is $z$ minus that of a joint IAAFT surrogate of the window (same cross-spectra) \cite{schreiber2000surrogate}, less the session's eyes-closed wake mean, in standard deviations (SDs) of eyes-open wake windows (1~SD $=0.0040$ in $z$).
+	\textbf{(a)}~One ketamine--medetomidine pair beside a Gaussian sample with the same $r$: $G$ is equal, $K$ is $1.41$ against $0.93$ in the surrogate. Below, the density of the channels' difference: $r$ fixes its width but not its shape (excess kurtosis $9.8$).
+	\textbf{(b)}~$K$ against $G$ for all pairs of each state's median-$\Delta z$ window. Grey, the band holding 95\% of the surrogate's pairs, drawn about the recording's line so that a level shift in $K$ moves no pair out; coloured, pairs outside it. Above, $\Delta z$ of every window in the session (shown window circled).
+	\textbf{(c)}~$\Delta z$ by state, windows, sessions, animals: wake 300, 30, 4; ketamine--medetomidine 110, 11, 4; sleep 210, 7, 2; ketamine, medetomidine and propofol 40, 4, 2 each. Strips, the circled windows (8 electrodes): state medians, and ketamine--medetomidine's most extreme.
+	\textbf{(d)}~Replication on (c)'s axis: macaque animal means (one-sided test); mouse EEG under isoflurane induction \cite{claar2023}, 9 of 17 mice passing a preregistered rule; human ECoG under propofol \cite{vanblooijs2023prios}, 7 patients. Bars, 95\% intervals. Bold numbers are in each dataset's own wake SD; the human SD is four times the macaque's.
+	A fall in $\Delta z$ is read as rising nonlinear (non-Gaussian) dependence: $G$ predicts less well which pairs share most information beyond the surrogate's linear-Gaussian dependence.}
+	\label{fig:mi}
+\end{figure*}
+
+%  it does not measure the amount of excess MI, which rises under ketamine and falls under propofol.
+
+% % Table style example (striped rows, shaded header); delete when unused.
+% \begin{table}
+% 	\centering
+% 	\caption{\textbf{Table title.} \will{Caption; table captions go above the table.}}
+% 	\label{tab:example}
+% 	\rowcolors{2}{white}{tablestripe} % xcolor: {odd}{even}, so data rows start striped
+% 	\begin{tabularx}{0.8\linewidth}{@{} >{\raggedright\arraybackslash}X *{2}{>{\centering\arraybackslash}X} @{}}
+% 		\toprule
+% 		\rowcolor{tableheader}
+% 		\textbf{Item} & \textbf{$n$} & \textbf{Value} \\
+% 		\midrule
+% 		A & 0 & 0.00 \\
+% 		B & 0 & 0.00 \\
+% 		C & 0 & 0.00 \\
+% 		\bottomrule
+% 	\end{tabularx}
+% \end{table}
+
+\section{Discussion}
+\label{sec:discussion}
+\will{Discussion.}
+
+\section{Conclusion}
+\label{sec:conclusion}
+\will{Conclusion.}
+
+% nature style: Introduction, Results, Discussion, Methods.
+\ifmethodsatend
+  \input{sections/methods}
+\fi
+
+% ---------------------------------------------------------------------------
+% BACK MATTER
+% ---------------------------------------------------------------------------
+\backhead{Data availability}
+\will{Data availability statement.}
+
+\backhead{Code availability}
+\will{Code availability statement.}
+
+\backhead{Author Contributions}
+\will{Contributions, e.g., using CRediT (https://credit.niso.org/).}
+
+\backhead{Acknowledgements}
+\will{Acknowledgements and funding.}
+
+\backhead{Competing interests}
+The authors declare no competing interests.
+
+\makebibliography
+
+% Appendices go after the bibliography (Supplementary Information for a journal submission).
+\appendix
+\crefalias{section}{appendix}	% \cref names appendix sections "Appendix A"
+\input{sections/appendix}
+
+\end{document}
