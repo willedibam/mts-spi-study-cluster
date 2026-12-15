@@ -11,7 +11,7 @@
 \label{app:proof}
 $M \in \{8,16,32\}$, $T \in \{500,1000,2000\}$, ten instances per cell; full benchmarked catalogue \will{$K$}. VAR weights are literal: $\phi$ on self, the stated coupling on each of the two ring neighbours, so both VAR variants have total weight $0.9$.
 
-\begin{table}[ht]
+\begin{table}[!tbp]
 	\centering
 	\caption{\textbf{Generative classes.} \will{Add generator equations; check against the proof configuration.}}
 	\label{tab:classes}
@@ -39,7 +39,7 @@ $M \in \{8,16,32\}$, $T \in \{500,1000,2000\}$, ten instances per cell; full ben
 
 \paragraph{Intermittency recordings near noise.} Two of the 90 intermittency recordings embed with Gaussian noise (\cref{fig:proof}a); they are the only two errors of the nearest-neighbour check. Both are 8-site windows of a 100-site lattice that, as a whole, alternates between laminar and turbulent domains as intermittency should, and each window caught one extreme of the regime (\cref{fig:strays}). In one ($T=1000$), all eight sites stay on the same period-3 laminar orbit throughout, so every channel carries the same signal. Dependence is maximal, but every pair of channels is alike, and $z$, a correlation across pairs, has nothing to read. 56 of the 225 statistics do not vary across pairs, leaving 46\% of $z$ undefined; on the coordinates that remain, its ten nearest neighbours are all Gaussian noise, so the filled-in values do not place it there. Windows that are 97--99\% laminar approach the same boundary; the 99\% window, in which one site bursts 5\% of the time, stays in its island. In the other ($T=500$), the window sits on a turbulent domain that persists for the whole record. Its dependence is weak and nearly uniform across pairs, and at this size it does not rise above estimation noise: an equally weak window at $T=2000$ stays in its island, as do developed-turbulence recordings with weaker dependence at larger $M$. The two recordings lie at opposite extremes of dependence strength yet land together, so their position reflects the absence of a contrast between pairs, not the strength of dependence. $z$ alone cannot separate such recordings from noise; their dependence strengths can.
 
-\begin{figure}[ht]
+\begin{figure}[!tbp]
 	\centering
 	\includegraphics[width=0.7\linewidth]{proof-strays}
 	\caption{\textbf{Two intermittency recordings embed with noise for opposite reasons.} Every intermittency and developed-turbulence recording of \cref{fig:proof}, by cross-channel dependence (mean over ordered channel pairs of the largest $|r|$ at lags 0--3) against its distance to its own class median divided by its distance to the Gaussian-noise median, on the leading 50 principal components; above the dashed line a recording is nearer noise. Marker area encodes $M$ and shape encodes $T$, as in \cref{fig:proof}; the shaded band spans Gaussian noise. Insets, for the circled recordings: the full 100-site lattice over the whole record (black: turbulent, $|x_t - x_{t-3}| \geq 0.05$), observed sites boxed in red, above the first 120 steps of the observed window; the Gaussian-noise inset shows one recording.}
