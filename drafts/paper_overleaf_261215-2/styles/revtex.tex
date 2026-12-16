@@ -1,0 +1,27 @@
+% REVTeX 4.2 (Physical Review E, two-column). REVTeX loads natbib (apsrev4-2) itself and wants
+% the front matter after \begin{document}, so \title and the authors are stored and set by \makefrontmatter.
+\methodsatendfalse
+\ifblockparagraphs
+  \AtBeginDocument{\setlength{\parindent}{0pt}\setlength{\parskip}{0.5\baselineskip plus 1pt}}
+\fi
+\makeatletter
+% REVTeX 4.2f's replacement of array's internals breaks tabularx with TeX Live 2025's array package
+% ("Extra \or"); keep array's own definitions.
+\let\switch@array\relax
+\let\paper@revtextitle\title
+\def\title#1{\gdef\paper@title{#1}}
+\def\paper@front{}
+\newcommand{\addaffil}[2]{\expandafter\gdef\csname paperaffil@#1\endcsname{#2}}
+\newcommand{\addauthor}[3]{%
+  \g@addto@macro\paper@front{\author{#1}}%
+  \ifx\relax#3\relax\else\g@addto@macro\paper@front{\email{#3}}\fi
+  \edef\@tempa{\noexpand\g@addto@macro\noexpand\paper@front
+    {\noexpand\affiliation{\unexpanded\expandafter\expandafter\expandafter{\csname paperaffil@#2\endcsname}}}}%
+  \@tempa}
+\newcommand{\makefrontmatter}{%
+  \paper@revtextitle{\paper@title}\paper@front
+  \begin{abstract}\abstracttext\end{abstract}
+  \maketitle}
+\makeatother
+\newcommand{\backhead}[1]{\section*{#1}}
+\newcommand{\makebibliography}{\bibliography{refs}}

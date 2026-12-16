@@ -1,0 +1,35 @@
+% Nature-style preprint: Times text, sans-serif title and headings, bold summary paragraph,
+% superscript numbered citations, Methods after the Discussion.
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{newtxtext,newtxmath}
+\usepackage[scaled=0.92]{helvet}
+\usepackage{microtype}
+\usepackage[super,sort&compress]{natbib}
+\usepackage[font=small,labelfont={bf,sf},labelsep=period]{caption}
+\usepackage{subcaption}
+\usepackage{titlesec}
+\titleformat*{\section}{\large\sffamily\bfseries}
+\titleformat*{\subsection}{\normalsize\sffamily\bfseries}
+\titleformat*{\subsubsection}{\normalsize\sffamily\itshape}
+\usepackage{setspace}
+\setstretch{1.1}
+\newcommand{\backhead}[1]{\subsection*{#1}}
+\input{styles/article-common}
+\methodsatendtrue
+\renewcommand\Authfont{\sffamily\large}
+\renewcommand\Affilfont{\normalfont\small}
+\makeatletter
+\renewcommand\@maketitle{%
+  \begin{flushleft}
+    {\sffamily\bfseries\LARGE\@title\par}\vskip 12pt
+    {\raggedright\@author\par}\vskip 4pt	% not a tabular: authblk turns tabulars in \maketitle into centred blocks
+    {\small\papercorrespondence\par}
+  \end{flushleft}}
+\makeatother
+\newcommand{\makefrontmatter}{%
+  \date{}\maketitle\suppressfloats[t]
+  \noindent\rule{\linewidth}{0.6pt}\par\vspace{4pt}
+  {\noindent\bfseries\abstracttext\par}
+  \vspace{4pt}\noindent\rule{\linewidth}{0.6pt}\par}
+\newcommand{\makebibliography}{\bibliographystyle{naturemag}\bibliography{refs}}

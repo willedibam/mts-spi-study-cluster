@@ -1,0 +1,61 @@
+% Methods. Input from main.tex at a style-dependent position (see \ifmethodsatend there).
+% Subsections mirror the Results; systems and parameter values live in sections/appendix.tex.
+\section{Methods}
+\label{sec:methods}
+
+\subsection{Statistics of pairwise interactions}
+\label{sec:methods-spis}
+A recording is a multivariate time series $X \in \mathbb{R}^{T \times M}$ of $M$ channels and $T$ samples. A statistic of pairwise interactions (SPI) $a$ maps an ordered pair of channels $(i,j)$ to a scalar $A^{(a)}_{ij}$, giving an $M \times M$ matrix of pairwise interactions (MPI). Undirected SPIs give symmetric matrices; directed ones, such as transfer entropy or Granger causality, need not. We compute SPIs with \textit{pyspi} \cite{cliff2023unifying}. Each study uses one pinned version and catalogue, and whether channels are standardised before computation is part of that study's design (\cref{sec:methods-software}).
+
+\subsection{The SPI--SPI representation}
+\label{sec:methods-z}
+For each SPI $a$, the \emph{edge profile} $\mathbf{v}_a \in \mathbb{R}^{E}$, $E = M(M-1)$, lists every ordered off-diagonal entry $A^{(a)}_{ij}$, $i \neq j$, in one fixed order shared by all SPIs. Both directions of every channel pair are kept, so directed SPIs retain their orientation and are compared entry by entry with undirected ones. The coordinate for a pair of statistics is the Pearson correlation of their edge profiles,
+\begin{equation}
+	z_{ab} = \frac{\tilde{\mathbf{v}}_a^{\top}\tilde{\mathbf{v}}_b}{\lVert\tilde{\mathbf{v}}_a\rVert\,\lVert\tilde{\mathbf{v}}_b\rVert} = \cos\theta_{ab}, \qquad \tilde{\mathbf{v}}_a = \mathbf{v}_a - \bar{v}_a\mathbf{1},
+	\label{eq:z}
+\end{equation}
+and the representation of the recording is the vector $\mathbf{z} = (z_{ab})_{a<b}$ of $K(K-1)/2$ coordinates. An SPI whose profile contains a non-finite entry, or has zero variance across edges, is undefined for that recording, and so is every coordinate involving it; how undefined coordinates are handled downstream is stated per analysis (\cref{app:proof,app:order}).
+
+\paragraph{Geometry.} Centring and normalising places each profile on the unit sphere of the $(E-1)$-dimensional subspace orthogonal to $\mathbf 1$, and $z_{ab}$ is the cosine of the angle between two such points. The matrix $R = (z_{ab})$ is their Gram matrix: positive semidefinite, of rank at most $\min\{K, E-1\}$. A recording is therefore represented by the configuration of its $K$ statistics on that sphere, up to rotation: the shape the library takes when evaluated on that system. Two recordings are close when their statistics are arranged alike, whatever their edges are or how many there are. Three properties follow. $z_{ab}$ is invariant to positive affine transformations of either profile, so recording-wide changes in a statistic's level or scale do not register, and a sign reversal of one profile reverses $z_{ab}$. $\mathbf z$ is invariant to any permutation applied to all profiles at once, including a relabelling of channels, so recordings need no channel correspondence and $\dim \mathbf z$ is independent of $M$ and $T$. And $\mathbf z$ discards each statistic's mean, scale and edge identities; what it retains is which edges the statistics rank alike.
+
+\paragraph{What moves a coordinate.} A minimal model makes the reading rule explicit. Suppose that across edges each profile is a linear combination of a shared strength $s$, a character property $c$ that varies across edges, and estimation noise,
+\begin{equation}
+	\mathbf v_a = \alpha_a\mathbf 1 + \beta_a \mathbf s + \gamma_a \mathbf c + \boldsymbol\epsilon_a,
+	\label{eq:edge-model}
+\end{equation}
+with $\mathbf s$ and $\mathbf c$ centred, of unit variance and uncorrelated across edges, and independent noise of variance $\sigma_a^2$. Then
+\begin{equation}
+	z_{ab} = \frac{\beta_a\beta_b + \gamma_a\gamma_b}{\sqrt{(\beta_a^2 + \gamma_a^2 + \sigma_a^2)(\beta_b^2 + \gamma_b^2 + \sigma_b^2)}}.
+	\label{eq:z-model}
+\end{equation}
+If statistic $b$ is insensitive to the property ($\gamma_b = 0$) and $a$ is not, $z_{ab}$ falls as $\gamma_a$, the variation of the property across edges as seen by $a$, grows relative to $\beta_a$, the variation of strength. A change in $c$ that is the same on every edge enters $\alpha_a$ and leaves $z_{ab}$ unchanged. \Cref{eq:z-model} also shows how strength enters without any change of character: narrowing the spread of strength across edges (smaller $\beta$) or making estimates noisier (larger $\sigma$) lowers $z_{ab}$, and a statistic that saturates in strength is not linear in $s$ at all. The model is a heuristic, not a generative account; it motivates the controls below.
+
+\paragraph{Reading a coordinate.} A coordinate receives a character reading only when its two statistics differ in one assumption (a minimal pair) and the other consequences of that difference are controlled \cite{haufe2014interpretation}. Otherwise we state what it measures literally. Strength is controlled by construction, as in the case studies, or with surrogates that preserve the spread of linear dependence across pairs: multivariate IAAFT surrogates keep the cross-spectra of the recording and the amplitude distribution of each channel \cite{prichard1994generating,schreiber2000surrogate}, so the part of $z_{ab}$ that linear-Gaussian dependence with the observed spectra would produce is removed by subtracting the surrogate's value. For Gaussian against model-free mutual information on normal-scored channels, the population identity
+\begin{equation}
+	I - G = D_{\mathrm{KL}}\big(p \,\big\|\, q_\rho\big) \geq 0, \qquad G = -\tfrac12\log(1-\rho^2),
+	\label{eq:mi-identity}
+\end{equation}
+where $q_\rho$ is the bivariate Gaussian with the pair's normal-score correlation $\rho$, makes the contrast a measure of departure from Gaussian dependence \cite{ince2017}; finite-sample estimates need not respect the inequality, which is why we read it against surrogates.
+
+\subsection{Case studies}
+\label{sec:methods-cases}
+Each case study varies one property of dependence across channel pairs while holding the distribution of coupling strength fixed. Channels form three equal blocks that observe one latent signal; each block is switched independently between a reference form and a modified one, and every block carries the same set of channel noise levels, so the spread of strength across edges is identical in every configuration. Each of four configurations is simulated in 20 independent realisations, and each recording is read by three SPIs with nested invariances (form: $r$, $\rho$, MI; timing: ED, xED, DTW). Generators, parameters and SPI settings are in \cref{app:cases}.
+
+\subsection{Generative mechanisms across recording sizes}
+\label{sec:methods-proof}
+Nine classes (\cref{app:proof}) were simulated on a grid of three channel counts and three recording lengths, with ten instances per cell, and every recording was mapped through the same catalogue. Coordinates finite in fewer than 95\% of recordings, or with variance below $10^{-8}$, were removed by these label-blind rules, and the rest median-imputed and centred (\cref{app:proof}). Recordings were embedded with t-SNE \cite{kobak2020heavy}; the shapes of clusters and the distances between them carry no meaning. Separability was checked with a five-nearest-neighbour classifier in the leading 50 principal components, holding out each $(M,T)$ cell in turn. For each pair of variants, one coordinate was chosen, for readability, among those that separate the variants in every $(M,T)$ cell with area under the curve at least $0.995$ on instances 0--5; its distribution is shown on instances 6--9.
+
+\subsection{Unsupervised inference of order parameters}
+\label{sec:methods-order}
+Each system is swept along one control parameter through a change of dynamical regime, and an independently defined order parameter $Q$ is computed from the simulated or measured state, not from the observed channels used for $\mathbf z$ (\cref{app:order}). The order coordinate $q$ is the first principal component of centred $\mathbf{z}$, fitted on development recordings; held-out recordings are projected onto it. The electronic-oscillator network is the exception: $q$ is fitted on all its recordings and projected onto a second wiring. Every choice of preprocessing and reduction is blind to the control and to $Q$, which orient the sign of $q$ for display only. Agreement is the Spearman correlation between $q$ and $Q$ on held-out (for the electronic oscillators, displayed) recordings, reported beside two strength baselines on the same recordings: the mean absolute zero-lag Pearson correlation over ordered edges, and the first principal component of the standardised per-SPI edge means.
+
+\ifanaesthesia
+\subsection{Gaussian against model-free mutual information in cortical recordings}
+\label{sec:methods-mi}
+Each recording was cut into non-overlapping windows, and each channel normal-scored within a window (rank-based inverse normal transform). For each electrode pair, $G$ is the Gaussian mutual information of the normal-scored pair and $K$ the Kraskov--St\"ogbauer--Grassberger estimate with four neighbours \cite{kraskov2004}; a window's coordinate is $z = \operatorname{corr}(G, K)$ over pairs. For each window, a joint IAAFT surrogate with the window's cross-spectra \cite{schreiber2000surrogate} is passed through the same pipeline, and $\Delta z$ is the window's $z$ minus its surrogate's, less the session's mean over eyes-closed wake windows, expressed in standard deviations of eyes-open wake windows. Datasets, windowing and the replication protocols are in \cref{app:mi}.
+\fi
+
+\subsection{Software and reproducibility}
+\label{sec:methods-software}
+All coordinates use the ordered off-diagonal entries of \cref{eq:z}. The case studies and the proof of concept use \textit{pyspi} 3.0.0rc2 (commit \texttt{becf496}, computation version 3.0.0): the cases with three SPIs each (\cref{app:cases}), the proof of concept with the bundled \texttt{benchmarked\_p90} catalogue of 207 SPIs on unstandardised channels. The order-parameter analyses use an earlier development version of the library with a 289-SPI catalogue (electronic oscillators: 264 SPIs after validity filtering) \will{re-run on the 3.0 pin, or state the commit and catalogue hash here}.%
+\ifanaesthesia{} The anaesthesia analysis uses its own implementations of $G$, $K$ and the surrogates, independent of \textit{pyspi}.\fi{} Generators, configurations, seeds and analysis code are in the accompanying repository \will{URL}; simulations and SPI computation ran on the National Computational Infrastructure's Gadi.

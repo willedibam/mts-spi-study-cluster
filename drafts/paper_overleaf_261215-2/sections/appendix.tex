@@ -1,0 +1,97 @@
+% Appendix: systems, parameters and settings referenced from the Methods.
+% Placed after the bibliography; becomes Supplementary Information for a journal submission.
+% Layout: systems grouped by study; shared settings stated once per study; one paragraph per system
+% with its equations, fixed parameters, varied parameter, observation and source.
+
+\section{Case-study systems}
+\label{app:cases}
+Both systems have three equal blocks of channels, 20 realisations per configuration and four configurations: the reference, one modified block, the other modified block, and both. Random draws do not depend on the block layout, so a channel whose block is unchanged is identical across configurations. Coordinates use all $M(M-1)$ ordered entries.
+
+\paragraph{Form of dependence.} $M = 12$ channels in three blocks of four, $T = 2000$. A latent standardised AR(1) process $u_t = 0.8\,u_{t-1} + \eta_t$ is read by every channel through independent noise and then through its block's map,
+\begin{equation}
+	w_{i,t} = \frac{u_t + s_i \varepsilon_{i,t}}{\sqrt{1+s_i^2}}, \qquad x_{i,t} = g_{b(i)}(w_{i,t}),
+\end{equation}
+with $\varepsilon_{i,t}$ independent standard normal. Within every block the noise levels $s_i$ are log-spaced on $[0.2, 1]$, so the loading $1/\sqrt{1+s_i^2}$ sets each channel's strength identically in every block. Maps: linear $g(w) = w$; monotone $g(w) = \sinh(2w)$; fold $g(w) = w^2$. Channels are standardised after the map. For jointly Gaussian $w_i, w_j$ with correlation $c$, a monotone--linear pair has $r = \kappa c$ with $\kappa = 2/\sqrt{\sinh 4} \approx 0.38$, whereas a monotone--monotone pair has $r = \sinh(4c)/\sinh 4$, which compresses weak pairs far more than strong ones; because $\sinh$ is odd and the fold even, monotone--fold and linear--fold pairs have $r = \rho = 0$ in population. SPIs: empirical covariance of the standardised channels (equal to Pearson $r$), Spearman $\rho$, and the Kraskov--St\"ogbauer--Grassberger estimate of mutual information \cite{kraskov2004} \will{state $k$}. Seed base 20261028.
+
+\paragraph{Timing of dependence.} $M = 15$ channels in three blocks of five, $T = 1000$. Channels are noisy readings of one delayed mother signal,
+\begin{equation}
+	x_i(t) = m\big(t - d_i(t)\big) + \sigma_i\, \varepsilon_i(t),
+\end{equation}
+where $m$ is an Ornstein--Uhlenbeck process with lag-one autocorrelation $0.9$, simulated on a grid eight times finer than the samples and read by linear interpolation so that fractional delays do not smooth it. Aligned block: $d_i = 0$. Lagged block: constant $d_i \in \{1,2,3,4,5\}$ samples. Warped block: $d_i(t) = A_i \sin(2\pi t/250)$ with $A_i \in \{2,4,6,8,10\}$ samples. Observation noise $\sigma_i$ is log-spaced on $[0.1, 0.4]$ and assigned in the fixed order $(1,4,2,0,3)$ within each block, so noise does not follow lag or warp. SPIs: normalised Euclidean distance; cross-pairwise Euclidean distance minimised over shifts of up to 250 samples; unconstrained, normalised dynamic time warping \cite{sakoe1978dynamic}. Seed base 20261029.
+
+\paragraph{The same recordings under the full catalogue.} We also passed all 160 recordings through the 207-SPI catalogue. In the timing system, no coordinate pairing two same-time statistics moved under lag or warping, as expected for a linear-Gaussian generator in which same-time statistics are largely functions of $r$. In the form system, coordinates pairing two linear statistics moved when one of them handles timing (lagged correlations, Granger causality, coherence) and the other does not, plausibly because the maps change each transformed channel's autocorrelation and widen the spread of strength across pairs. A change in $z_{ab}$ under a manipulation is therefore a reading of that manipulation only for pairs that differ in the property manipulated; the pairs of \cref{fig:cases} are such pairs.
+
+\section{Generative classes}
+\label{app:proof}
+Every class is observed at $M \in \{8,16,32\}$ channels and $T \in \{500,1000,2000\}$ samples, with ten independent instances per cell (generation seed 110305). Channels are not standardised before the SPIs are computed. After a burn-in, the stated number of samples is recorded at every step. In the autoregressions, oscillators and wave equation the physical system has $N = M$ components; the lattices are 100 sites wide and observed through a central window of $M$ sites.
+
+\paragraph{Independent noise.} Each channel is independent and identically distributed: standard Gaussian, or standard Cauchy. The two classes differ only in their marginal tails.
+
+\paragraph{Vector autoregressions on a ring.} A first-order autoregression with symmetric nearest-neighbour coupling on a ring,
+\begin{equation}
+	x_{i,t} = \phi\, x_{i,t-1} + c\,\big(x_{i-1,t-1} + x_{i+1,t-1}\big) + 0.1\,\varepsilon_{i,t},
+\end{equation}
+with indices modulo $M$ and a burn-in of 100 steps. Self-memory: $\phi = 0.7$, $c = 0.1$. Neighbour coupling: $\phi = 0.2$, $c = 0.35$. Both have spectral radius $\phi + 2c = 0.9$ and total weight $0.9$; they differ only in whether that weight sits on a channel's own past or on its neighbours'.
+
+\paragraph{Kuramoto oscillators.} All-to-all phase oscillators \cite{kuramoto1984chemical} observed through $\sin\theta_i$,
+\begin{equation}
+	\dot\theta_i = \omega_i + \frac{K}{M-1}\sum_{j \neq i} \sin(\theta_j - \theta_i), \qquad \omega_i \sim \mathcal N(\bar\omega, s_\omega^2),
+\end{equation}
+integrated by the Euler method with $\mathrm{d}t = 0.00625$ from uniformly random phases, without noise, after 100 burn-in steps. The coupling is repulsive, $K = -4$, in both variants. Fast frequencies: $\bar\omega = 3$, $s_\omega = \sqrt 3$; slow frequencies: $\bar\omega = 0.025$, $s_\omega = 0.0144$. Fast oscillators complete about 1--9 cycles per record; slow ones complete less than one.
+
+\paragraph{Coupled logistic-map lattices.} A ring of 100 diffusively coupled quadratic maps \cite{kaneko1989spatiotemporal},
+\begin{equation}
+	x_{i,t+1} = (1-\varepsilon)\, f(x_{i,t}) + \frac{\varepsilon}{2}\big[f(x_{i-1,t}) + f(x_{i+1,t})\big], \qquad f(x) = 1 - \alpha x^2,
+\end{equation}
+from random initial states after 1000 burn-in steps, observed at the central $M$ sites. Intermittency: $\alpha = 1.7522$, $\varepsilon = 0.00115$, in which turbulent bursts invade laminar domains that follow a period-3 orbit. Fully developed turbulence: $\alpha = 2$, $\varepsilon = 0.3$, in which every site is chaotic and the field alternates with period 2.
+
+\paragraph{Wave equation.} The one-dimensional wave equation $\partial_t^2 u = c^2 \partial_x^2 u$ on a periodic lattice of $M$ sites ($\mathrm{d}x = 1/M$), integrated by central differences with $\mathrm{d}t = 0.2\,\mathrm{d}x/c$ and $c = 10$, from a random initial condition of five Fourier modes (four at $M = 8$) with amplitudes $a_k \sim \mathcal N(0,1)/k^{1.5}$, random phases and zero initial velocity, observed with additive Gaussian noise of standard deviation $0.01$.
+
+\paragraph{Embedding and coordinates.} Of the $21{,}321$ coordinates, $9{,}598$ were finite in at least 95\% of recordings and had variance above $10^{-8}$; these were median-imputed and centred. t-SNE by openTSNE 1.0.4 \will{cite Poli\v{c}ar et al.}: perplexity 30, Student-$t$ kernel with five degrees of freedom \cite{kobak2020heavy}, initialisation by principal components, Euclidean metric, early exaggeration 12 for 250 iterations, 1250 iterations, seed 260924. Separability: five-nearest-neighbour classification on the leading 50 principal components, each $(M,T)$ cell held out in turn ($0.998$). Displayed coordinates: chosen among those with area under the curve at least $0.995$ in every $(M,T)$ cell on instances 0--5, ranked by the gap between class medians relative to their spreads and then by readability; distributions show instances 6--9. All four reach an area under the curve of 1 on the displayed instances.
+
+\paragraph{Alternatives to the displayed coordinates.} For the Kuramoto pair, the direct analogue of a lagged-against-best-aligned correlation contrast separates the variants with overlap ($0.54$ against $0.99$), and Canberra distance against covariance separates them more widely than L1 but is harder to read for signals that cross zero. For the noise pair, band-split spectral statistics separate more widely than Spearman against covariance, which we display because rank against moment is the more direct reading of heavy tails.
+
+\paragraph{Intermittency recordings near noise.} Two of the 90 intermittency recordings embed with Gaussian noise; they are the only two errors of the nearest-neighbour check. Both are eight-site windows (sites 46--53) of a 100-site lattice that as a whole alternates between laminar and turbulent domains, and each caught one extreme of the regime (\cref{fig:strays}). In one ($T = 1000$), all eight sites follow the same period-3 laminar orbit throughout, so every channel carries the same signal. Dependence is maximal, but every pair is alike, and $\mathbf z$, a correlation across pairs, has nothing to read: 41\% of its coordinates are undefined. On its finite coordinates alone, its ten nearest neighbours are six slow Kuramoto, three noise and one fast Kuramoto recording, so its placement beside noise in the embedding owes something to median imputation; on either reading it falls among the classes with least variation across pairs. Windows that are 97--99\% laminar approach the same boundary. In the other ($T = 500$), the window sits on a turbulent domain that persists for the whole record; its dependence is weak and nearly uniform across pairs, and at this size it does not rise above estimation noise. An equally weak window at $T = 2000$ stays with its class, as do developed-turbulence recordings with weaker dependence at larger $M$. The two lie at opposite extremes of dependence strength yet land together, so their position reflects the absence of contrast between pairs, not the strength of dependence; their strengths, which $\mathbf z$ discards, would separate them.
+
+\begin{figure}[!tbp]
+	\centering
+	\includegraphics[width=0.8\linewidth]{proof-strays}
+	\caption{\textbf{Two intermittency recordings embed with noise for opposite reasons.} Every intermittency and developed-turbulence recording of \cref{fig:proof}, by cross-channel dependence (mean over ordered channel pairs of the largest $|r|$ at lags 0--3) against its distance to its own class median divided by its distance to the Gaussian-noise median, in the leading 50 principal components; above the dashed line a recording is nearer noise. Marker area encodes $M$ and shape $T$, as in \cref{fig:proof}; the shaded band spans Gaussian noise. Insets, for the circled recordings: above, the full 100-site lattice over the record (black, turbulent sites) with the observed sites between red lines; below, the observed window.}
+	\label{fig:strays}
+\end{figure}
+
+\section{Order-parameter systems}
+\label{app:order}
+For each simulated system, recordings at every control value are split by independent seed into development and held-out sets, and preprocessing (validity filtering, imputation, centring) and the principal component are fitted on development recordings only. The electronic oscillators, a single measured sweep, are the exception (below). $Q$ is computed from the full simulated state or from measurements not used for $\mathbf z$, on a window disjoint from the observed one where stated.
+
+\paragraph{2:1 cross-frequency locking.} Three communities of eight phase oscillators. A slow community A (phases $\varphi$, natural frequencies near 1) and a fast community B (phases $\psi$, near $2 + \delta$) interact through a resonant coupling of strength $\gamma$ \cite{komarov2015intercommunity}; a third community C (phases $\chi$, near 1.37) has internal coupling only and supplies pairs that stay unrelated:
+\begin{align}
+	\dot\varphi_k &= \omega_k + \varepsilon\, \mathrm{Im}\big(X_1 e^{-i\varphi_k}\big) + \gamma\, \mathrm{Im}\big(Y e^{-2i\varphi_k}\big) + \sigma\xi_k, \\
+	\dot\psi_l &= \nu_l + \varepsilon\, \mathrm{Im}\big(Y e^{-i\psi_l}\big) + \gamma\, \mathrm{Im}\big(X_2 e^{-i\psi_l}\big) + \sigma\xi_l, \\
+	\dot\chi_m &= \mu_m + \varepsilon\, \mathrm{Im}\big(Z e^{-i\chi_m}\big) + \sigma\xi_m,
+\end{align}
+with mean fields $X_n = \langle e^{in\varphi}\rangle_A$, $Y = \langle e^{i\psi}\rangle_B$, $Z = \langle e^{i\chi}\rangle_C$, internal coupling $\varepsilon = 0.5$, detuning $\delta = 0.3$, frequencies at Gaussian quantiles with standard deviation $0.05$, and phase noise $\sigma = 0.1$. Integration is Euler--Maruyama with $\mathrm{d}t = 0.02$ after a burn-in of 500 time units; $\sin$ of each phase is sampled every 0.5 time units for $T = 1000$ samples, and each channel is standardised. The control $\gamma$ runs from 0 to 0.2 in steps of 0.01, with 16 seeds per control (seeds 0--7 development, 8--15 held out). For coherent communities, the relative phase $\Phi = \Psi - 2\Theta$ of the collective phases obeys $\dot\Phi = \delta - \gamma(|X_2| + 2|Y|)\sin\Phi$, so locking sets in at $\gamma_c = \delta/(|X_2| + 2|Y|) \approx 0.10$. $Q$ is the locking index $|\langle e^{i(\Psi - 2\Theta)}\rangle_t|$ on a disjoint future window of 1000 time units. Sensor noise: each channel is observed through independent white noise of standard deviation $\eta$ times its own, with one $\eta \sim U[0.3, 0.9]$ per recording, drawn independently of $\gamma$. In a nuisance variant, a white signal of standard deviation $U[0, 0.8]$ shared by every channel replaces the random sensor noise. Lagged-correlation coordinates load heavily on $q$; within-community lagged correlations follow $\cos(\Omega\tau)$ as the communities' frequencies are pulled from $(1.00, 2.30)$ to $(1.10, 2.20)$, so they register frequency entrainment within communities rather than dependence between them.
+
+\paragraph{Stuart--Landau oscillators.} A mean-field population of $N = 32$ Stuart--Landau oscillators \cite{matthews1990phase},
+\begin{equation}
+	\dot z_j = \big(1 + i\omega_j - |z_j|^2\big) z_j + K\big(\bar z - z_j\big), \qquad \bar z = \frac1N\sum_k z_k,
+\end{equation}
+with $K = 0.8$ and relative frequencies evenly spaced on $[-\gamma, \gamma]$, randomly assigned and offset by a carrier of 2. Integration is fourth-order Runge--Kutta with $\mathrm{d}t = 0.02$ after a burn-in of 200 time units; the real parts of all $M = N = 32$ oscillators are sampled every 0.1 time units for $T = 1000$ samples \will{confirm sampling for the fine sweep}. The control $\gamma$ runs from 0.680 to 0.770 in steps of 0.005, crossing the boundary between locking and unsteady behaviour; 152 held-out recordings. $Q$ is the time-mean of the order parameter $R(t) = |\bar z(t)|$ \will{confirm amplitude or phase order parameter}; $q$, $\langle R\rangle$ and the standard deviation of $R$ change most steeply in the same sampled interval, $[0.720, 0.725]$.
+
+\paragraph{Two-dimensional coupled map lattice.} A $256 \times 256$ periodic lattice of diffusively coupled logistic maps with coupling $g = 0.2$ \cite{marcq2006critical} \will{state map and stencil as implemented}, which undergoes collective period doubling as the local nonlinearity $r$ crosses $r_c \approx 3.8621$ while remaining chaotic microscopically on both sides. Observation: $M = 32$ sites dispersed over the lattice, fixed independently of outcomes, every step recorded to avoid period-two aliasing, $T = 1000$. $Q$ is the period-two amplitude of the spatial mean, the absolute difference between alternate-step averages of the spatially averaged field. Independent confirmation set of 1408 recordings.
+
+\paragraph{Electronic oscillators.} A network of 28 electronic oscillators wired as an Erd\H{o}s--R\'enyi graph, from a public dataset of coupling sweeps \cite{veraavila2026experimental}. Each recording is 10~s of all 28 channels, resampled to 500~Hz ($T = 5000$). The control is the coupling-control voltage. $q$ is fitted on all 29 recordings of the sweep, so the displayed association is in-sample; \cref{fig:transitions}e shows the 22 settings up to 0.435~V. $Q$ is the across-channel range of the dominant carrier frequency (about 116~Hz), which falls by orders of magnitude when the last oscillators stop slipping phase. The coordinate fitted on this network was projected without refitting onto 16 recordings of a second, small-world wiring, where the largest change in $q$ again coincides with locking. The lag-profile coordinate compared at matched mean correlation is Pearson correlation at a 2-ms lag against Pearson correlation at a 20-ms lag \will{confirm against the hardware calibration notebook}.
+
+\paragraph{Baselines.} Mean absolute correlation is the mean of $|r_{ij}|$ over ordered off-diagonal pairs of the zero-lag Pearson matrix of the observed channels. The per-statistic summary is the first principal component of the standardised vector of per-SPI means over ordered edges, fitted on the same development recordings as $q$.
+
+\ifanaesthesia
+\section{Cortical recordings and protocols}
+\label{app:mi}
+\paragraph{Macaque electrocorticography.} Four macaques with 128-channel electrocorticography arrays, recorded awake (eyes open, eyes closed), during natural sleep, and under ketamine--medetomidine, ketamine, medetomidine and propofol, with recovery \cite{yanagawa2013}. Windows of 10~s at 100~Hz on 32 electrodes \will{state electrode selection, reference, filtering and resampling}; 496 pairs per window. Window counts by state are in the caption of \cref{fig:mi}. Robustness: ten nearest neighbours in place of four, and a Gaussian-kernel estimate in place of $K$. Segment surrogates: the joint IAAFT surrogate fitted separately within consecutive segments of 5, 2, 1 and 0.5~s, calibrated on synthetic static curved coupling and on gain or coupling that changes over seconds.
+
+\paragraph{Mouse EEG.} Isoflurane induction in mice \cite{claar2023}; windows selected by a rule fixed before analysis that matches anaesthetised to wake windows in amplitude and burst content; 9 of 17 mice met it. \will{Channels, window length and the preregistration reference.}
+
+\paragraph{Human electrocorticography.} Seven patients recorded awake and under propofol \cite{vanblooijs2023prios}; awake and anaesthetised recordings come from different days and settings, and electrodes carrying a stimulation pulse were excluded from each epoch, a step decided after inspecting the data. Windows of 2~s. \will{Channel counts.}
+
+\paragraph{Human sleep.} Intracranial recordings from the MNI Open iEEG Atlas \cite{frauscher2018atlas}, 64 patients with wake and stage N3 sleep \will{cite the sleep release; wake by day, sleep at night}.
+\fi
