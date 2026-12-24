@@ -77,8 +77,9 @@ COLOR = {"awake_eo": "#8C969C", "awake_ec": "#8C969C", "SLP": "#3E5C76", "KT": "
          "MD": "#2E86AB", "PF": "#D9A21B", "ink": "#2B2B2B"}
 MARK = {"George": "o", "Chibi": "s", "Kin2": "^", "Su": "D"}
 GREY, LIGHT = "#78838A", "#D9DDE0"
+BAND95, BAND99, EDGE99 = "#DCE1E5", "#EEF2F4", "#A8B0B6" # (b): two-tier 95% and 99% surrogate scatter bands
 MATCH = (.65, .88)                                       # delta-fraction overlap of drug and sleep windows
-Q = 95                                                   # surrogate band
+Q, Q2 = 95, 99                                           # surrogate band quantiles
 CALLOUT = (("20120717slpanesthesiaandsleepchibitoruyanagawa:awake_eo:08", "median"),     # dots of (c) drawn as
            ("20120706slpanesthesiaandsleepchibitoruyanagawa:sleep:15", "median"),       # their raw windows
            ("20110621ktmdanesthesiaandsleepchibitoruyanagawa:drug:00", "most extreme"),
@@ -153,14 +154,36 @@ def human_propofol(root, variant="prios-sfull", detail=False):
     return D, keep, subj, st, res, sd
 
 
-def band(edges, wid):
-    """The recording's own G-K line, the half-width holding Q% of the surrogate's pairs around the surrogate's own
-    line, and the recording pairs outside it. Centring on each own line keeps a level shift of K (to which z is
-    blind) out of the count."""
+def load_surrogates(root, wids):
+    """Load multi-draw surrogate K arrays from offband/t1_*.npz when present (100 draws per window on the 100-Hz corpus)."""
+    want = set(wids); out = {}
+    for p in sorted((root / "offband").glob("t1_*.npz")):
+        with np.load(p) as d:
+            for i, wid in enumerate(d["id"]):
+                s = str(wid)
+                if s in want:
+                    out[s] = d["K"][i].astype(float)
+    return out
+
+
+def band(edges, wid, surr=None):
+    """The recording's own G-K line, the Q% and Q2% half-widths of surrogate pairs around each surrogate's own G-K line,
+    and masks of recording pairs in (Q%, Q2%] (mid) and beyond Q2% (far). Uses multi-draw surrogate K arrays in surr
+    when available, otherwise the single banked surrogate draw. Centring on each own line keeps a level shift of K (to
+    which z is blind) out of the band and counts."""
     (g, k), (gs, ks) = edges[wid]
-    cs = np.polyfit(gs, ks, 1); c = np.polyfit(g, k, 1)
-    lim = np.percentile(np.abs(ks - np.polyval(cs, gs)), Q)
-    return c, lim, np.abs(k - np.polyval(c, g)) > lim
+    c = np.polyfit(g, k, 1)
+    if surr is not None and wid in surr:
+        kd = surr[wid]; gc = g - g.mean()
+        sl = (kd @ gc) / (gc @ gc); ic = kd.mean(1) - sl * g.mean()
+        res_sur = np.abs(kd - (sl[:, None] * g[None, :] + ic[:, None]))
+    else:
+        cs = np.polyfit(gs, ks, 1)
+        res_sur = np.abs(ks - np.polyval(cs, gs))
+    w95, w99 = np.percentile(res_sur, [Q, Q2])
+    r_rec = np.abs(k - np.polyval(c, g))
+    mid = (r_rec > w95) & (r_rec <= w99); far = r_rec > w99
+    return c, w95, w99, mid, far
 
 
 def load(root, zdir=None):
@@ -500,12 +523,15 @@ def draw(root, output, icons="mesh", style="dots", diff=False, labels="name", li
             df[(df.group == s_) & (df.animal == an_)]) if (j_ or part != "small") else w0, n_)
             for j_, (s_, w0, n_) in enumerate(PANEL_B))
     if bpick == "count":                                     # alt (b): the same animals (big: any; small four: Chibi),
-        cnt = {w: int(band(edges, w)[2].sum()) for w in df[df.group.isin([s_ for s_, _, _ in PANEL_B])].id}  # each
+        w_all = df[df.group.isin([s_ for s_, _, _ in PANEL_B])].id
+        s_all = {} if low else load_surrogates(root, w_all)
+        cnt = {w: int((lambda b: (b[3] | b[4]).sum())(band(edges, w, s_all))) for w in w_all}   # each
         def mc(s_, an_=None):                                # state's window nearest its median off-band count over all
             a_ = df[df.group == s_]; w = a_[a_.animal == an_] if an_ else a_    # animals, ties to the median Δz
             key = (w.id.map(cnt) - a_.id.map(cnt).median()).abs() + 1e-6 * (w.sd - a_.sd.median()).abs()
             return w.loc[key.idxmin(), "id"]
         PANEL_B = tuple((s_, mc(s_, None if j_ == 0 else "Chibi"), n_) for j_, (s_, _, n_) in enumerate(PANEL_B))
+    surr_b = {} if low else load_surrogates(root, [w_ for _, w_, _ in PANEL_B])
     chan = {}                                                # electrode numbers of each window's 32 zns channels
     for p in zdir.glob("zns_[AB]_*.npz"):
         with np.load(p) as d:
@@ -617,16 +643,22 @@ def draw(root, output, icons="mesh", style="dots", diff=False, labels="name", li
         ax = put(rect); big = j == 0; row = df[df.id == wid].iloc[0]
         ink = COLOR["ink"] if s_ == "awake_eo" else COLOR[s_]
         (g, k), _ = edges[wid]
-        c, w, out = band(edges, wid)
-        xx = np.linspace(-.05, 1.1 * full, 100)
+        c, w95, w99, mid, far = band(edges, wid, surr_b)
+        out = mid | far; core = ~out
+        xx = np.linspace(-.05, 1.1 * full, 100); yy = np.polyval(c, xx)
         panes = ((ax, 1), (ax.inset_axes([.03, .6, .36, .37]), .35)) if big else ((ax, .5),)
         for a_, sc in panes:
-            a_.fill_between(xx, np.polyval(c, xx) - w, np.polyval(c, xx) + w, color=LIGHT, lw=0, zorder=0)
-            a_.plot(xx, np.polyval(c, xx), color="white", lw=.8 * sc + .2, zorder=1)
-            a_.scatter(g[~out], k[~out], s=4 * sc, lw=.25 * sc ** .5, ec="white", color=GREY, alpha=.5,
-                       zorder=2)                     # off-band dots 3.25x the pairs in area in every panel, so a chance share
-            a_.scatter(g[out], k[out], s=13 * sc, lw=(.4 if big else .3) * sc ** .5, ec="white",
-                       color=ink, zorder=3)          # (5%) does not cover the cloud
+            a_.fill_between(xx, yy - w99, yy + w99, color=BAND99, lw=0, zorder=0)
+            for sgn in (-1, 1):
+                a_.plot(xx, yy + sgn * w99, color=EDGE99, lw=.45 * sc + .15, ls=(0, (2.6, 1.8)), zorder=.4)
+            a_.fill_between(xx, yy - w95, yy + w95, color=BAND95, lw=0, zorder=.5)
+            a_.plot(xx, yy, color="white", lw=.8 * sc + .2, zorder=1)
+            a_.scatter(g[core], k[core], s=4 * sc, lw=.25 * sc ** .5, ec="white", color=GREY, alpha=.5,
+                       zorder=2)                     # off-band dots graded 95-99% (tint) and >99% (ink), matching (a)
+            a_.scatter(g[mid], k[mid], s=9.5 * sc, lw=(.35 if big else .25) * sc ** .5, ec="white",
+                       color=mix(ink, .62), zorder=3)
+            a_.scatter(g[far], k[far], s=13.5 * sc, lw=(.4 if big else .3) * sc ** .5, ec="white",
+                       color=ink, zorder=4)
         ax.set(xlim=view[0], ylim=view[1])
         ax.set_xticks([0, .2, .4], ["0", ".2", ".4"]); ax.set_yticks([0, .2, .4], ["0", ".2", ".4"])
         if big:
@@ -659,17 +691,21 @@ def draw(root, output, icons="mesh", style="dots", diff=False, labels="name", li
             ax.set_title(rf"\textbf{{{name}}}", fontsize=6.8, color=ink, pad=1.5)
             ax.text(.96, .05, rf"$\Delta z$ \textbf{{{row.sd:+.1f}}} SD".replace("-", "--"), transform=ax.transAxes,
                     ha="right", va="bottom", fontsize=8.8, color=ink)
-    dot = lambda c_, ms: Line2D([], [], ls="", marker="o", ms=ms, color=c_)
-    r1.legend([Patch(color=LIGHT), dot(GREY, 2.5), tuple(dot(COLOR[c_], 3) for c_ in ("ink", "SLP", "KTMD", "KT", "PF"))],
-              [r"surrogate's 95\% scatter about the line", "pair", "pair off the band"], loc="center",
-              bbox_to_anchor=(bm(.855), .835) if btop == "gmarg" else (bm(.685), Y(.895, EX)), ncol=1 if btop == "gmarg" else 3,
-              frameon=False, fontsize=6, handlelength=3.2, handletextpad=.5,
-              columnspacing=1.4, handler_map={tuple: HandlerTuple(ndivide=None, pad=.15)})
+    dot = lambda c_, ms: Line2D([], [], ls="", marker="o", ms=ms, mfc=c_, mec="white", mew=.3)
+    cols5 = ("ink", "SLP", "KTMD", "KT", "PF")
+    n_draws = next((v.shape[0] for v in surr_b.values()), 1) if len(surr_b) == len(PANEL_B) else 1
+    b99_lab = rf"{Q2}\% surrogate band ({n_draws} draws)" if n_draws > 1 else rf"{Q2}\% surrogate band"
+    r1.legend([Patch(fc=BAND95, ec="none"), Patch(fc=BAND99, ec=EDGE99, lw=.55, ls=(0, (2.2, 1.5))), dot(GREY, 2.8),
+               tuple(dot(mix(COLOR[c_], .62), 3.0) for c_ in cols5), tuple(dot(COLOR[c_], 3.3) for c_ in cols5)],
+              [rf"{Q}\%", b99_lab, "within", rf"beyond {Q}\%", rf"beyond {Q2}\%"], loc="center",
+              bbox_to_anchor=(bm(.855), .835) if btop == "gmarg" else (bm(.675), Y(.897, EX)),
+              ncol=1 if btop == "gmarg" else 5, frameon=False, fontsize=5.6, handlelength=2.4, handletextpad=.4,
+              columnspacing=1.0, handler_map={tuple: HandlerTuple(ndivide=None, pad=.14)})
     if btop == "resid":                                  # per state, the share of pairs at least x from the line
         rx = put([B0, .852, .63 * sb, .32 / H]); rx.axvspan(0, 1, color=LIGHT, lw=0, zorder=0)
         sur = []
         for s_, wid, name in PANEL_B:
-            (g, k), (gs, ks) = edges[wid]; c, w, out = band(edges, wid)
+            (g, k), (gs, ks) = edges[wid]; c, w, _, _, _ = band(edges, wid, surr_b)
             r = np.sort(np.abs(k - np.polyval(c, g)) / w)[::-1]
             rx.plot(r, np.arange(1, len(r) + 1) / len(r), color=COLOR["ink"] if s_ == "awake_eo" else COLOR[s_],
                     lw=1.1 if s_ == "KTMD" else .8, zorder=3 if s_ == "KTMD" else 2)
@@ -912,8 +948,9 @@ def draw(root, output, icons="mesh", style="dots", diff=False, labels="name", li
     for name, d, ci in sets:
         print(name.replace("\n", " "), len(d), round(d.mean(), 4), np.round(ci(d), 4), "own wake SD", round(own[name], 5),
               "->", round(d.mean() / own[name], 2), "macaque units", round(d.mean() / sdw, 2))
-    print("b windows (z, surrogate, off band)", [(s_, round(df[df.id == w_].real.iloc[0], 4), round(df[df.id == w_].null.iloc[0], 4),
-                                                  int(band(edges, w_)[2].sum())) for s_, w_, _ in PANEL_B])
+    print("b windows (z, surrogate, >95%, >99%)", [(s_, round(df[df.id == w_].real.iloc[0], 4), round(df[df.id == w_].null.iloc[0], 4),
+                                                   int((b[3] | b[4]).sum()), int(b[4].sum()))
+                                                  for s_, w_, _ in PANEL_B for b in (band(edges, w_, surr_b),)])
     print(sdw, win.groupby("group")[["d", "sd", "lvl"]].mean().round(4).to_dict())
 
 
